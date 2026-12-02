@@ -1,0 +1,495 @@
+/** Telegram update handling: commands, pasted text, button presses. */
+import { parseRule, type Rule } from "../alerts/price";
+import { isPreset, type Preset } from "../alerts/scout";
+import {
+  coinInfo,
+  coinPrices,
+  findTokenNetwork,
+  getPool,
+  search,
+  tokenInfo,
+  tokenPools,
+  tokenPrices,
+  topPool,
+  walletBalances,
+} from "../cg/api";
+import {
+  addWatch,
+  counts,
+  getUser,
+  getWatch,
+  kvGet,
+  kvSet,
+  listWatches,
+  removeWatch,
+  setUserField,
+  tierOf,
+  upsertUser,
+  useSafetyCheck,
+  type User,
+} from "../db";
+import { detect, pickCoin } from "../detect";
+import type { Env } from "../env";
+import { esc, NETWORK_NAME, parseTyped, short, usd } from "../format";
+import { dateStr, langOf, t } from "../i18n";
+import { newReference } from "../pay/solanapay";
+import { EVM_NETWORKS, LIMITS, isPremium, networkAllowed } from "../plan";
+import { answer, edit, send, type Keyboard } from "./api";
+import { backRow, cb, coinCard, menuKeyboard, parseCb, rulePicker, ruleText, tokenCard, walletCard, whalePicker } from "./views";
+
+interface TgFrom {
+  id: number;
+  username?: string;
+  language_code?: string;
+  is_bot?: boolean;
+}
+interface TgMessage {
+  message_id: number;
+  text?: string;
+  chat: { id: number; type: string };
+  from?: TgFrom;
+}
+interface TgCallback {
+  id: string;
+  data?: string;
+  from: TgFrom;
+  message?: { message_id: number; chat: { id: number } };
+}
+export interface TgUpdate {
+  update_id: number;
+  message?: TgMessage;
+  callback_query?: TgCallback;
+}
+
+/** Context for one reply: where to answer and in which language. */
+interface Ctx {
+  env: Env;
+  user: User;
+  lang: string;
+  chat: number;
+  /** When set, replace this message instead of sending a new one. */
+  editId?: number;
+}
+
+async function reply(c: Ctx, html: string, keyboard?: Keyboard) {
+  if (c.editId) {
+    const r = await edit(c.env, c.chat, c.editId, html, keyboard);
+    if (r.ok || /not modified/.test(r.description ?? "")) return;
+  }
+  await send(c.env, c.chat, html, keyboard);
+}
+
+export async function handleUpdate(env: Env, u: TgUpdate): Promise<void> {
+  if (u.callback_query) {
+    await onCallback(env, u.callback_query);
+    return;
+  }
+  const m = u.message;
+  if (!m?.text || !m.from || m.from.is_bot || m.chat.type !== "private") return;
+  const existing = await getUser(env.DB, m.from.id);
+  const startRef = /^\/start\s+ref_(\d+)/.exec(m.text)?.[1];
+  const user = await upsertUser(env.DB, {
+    id: m.from.id,
+    chat_id: m.chat.id,
+    username: m.from.username ?? null,
+    lang: existing?.lang ?? langOf(m.from.language_code),
+    ref_by: existing ? existing.ref_by : startRef && Number(startRef) !== m.from.id ? Number(startRef) : null,
+  });
+  const c: Ctx = { env, user, lang: user.lang, chat: m.chat.id };
+  try {
+    await onText(c, m.text.trim());
+  } catch (e) {
+    console.error("onText", e);
+    await send(env, c.chat, t(c.lang, "oops"));
+  }
+}
+
+async function onText(c: Ctx, text: string) {
+  const [cmd, ...rest] = text.split(/\s+/);
+  const arg = rest.join(" ");
+  switch (cmd.toLowerCase().replace(/@\w+$/, "")) {
+    case "/start": {
+      // Deep link from the website: t.me/<bot>?start=t_<token address> opens that token's card.
+      const token = /^t_([A-Za-z0-9]{32,44})$/.exec(arg)?.[1];
+      if (token) return paste(c, token);
+      return send(c.env, c.chat, t(c.lang, "hello", { fw: LIMITS.free.wallets, fa: LIMITS.free.assets }), menuKeyboard(c.lang));
+    }
+    case "/menu":
+      return send(c.env, c.chat, t(c.lang, "menu"), menuKeyboard(c.lang));
+    case "/add":
+      return arg ? paste(c, arg) : send(c.env, c.chat, t(c.lang, "add_prompt"));
+    case "/check":
+      return arg ? paste(c, arg) : send(c.env, c.chat, t(c.lang, "check_prompt"));
+    case "/list":
+      return showList(c);
+    case "/premium":
+      return showPremium(c);
+    case "/scout":
+      return showScout(c);
+    case "/pause":
+      await setUserField(c.env.DB, c.user.id, "paused", 1);
+      return send(c.env, c.chat, t(c.lang, "paused"));
+    case "/resume":
+      await setUserField(c.env.DB, c.user.id, "paused", 0);
+      return send(c.env, c.chat, t(c.lang, "resumed"));
+    case "/help":
+      return send(c.env, c.chat, t(c.lang, "help"), [backRow(c.lang)]);
+    case "/lang":
+      return toggleLang(c);
+    case "/myid":
+      return send(c.env, c.chat, t(c.lang, "myid", { id: c.user.id }));
+  }
+  if (c.user.pending) {
+    const done = await answerPending(c, text);
+    if (done) return;
+  }
+  return paste(c, text);
+}
+
+// ---------- paste flow ----------
+
+async function paste(c: Ctx, text: string) {
+  const d = detect(text);
+  const premium = isPremium(c.user, Date.now());
+  switch (d.type) {
+    case "empty":
+      return send(c.env, c.chat, t(c.lang, "menu"), menuKeyboard(c.lang));
+    case "solana": {
+      const info = await tokenInfo(c.env, "solana", d.address);
+      if (info.info) return showToken(c, "solana", d.address, info.info);
+      return showWallet(c, d.address, "solana");
+    }
+    case "evm": {
+      if (!premium) return send(c.env, c.chat, t(c.lang, "network_locked_evm"), [premiumRow(c.lang)]);
+      const net = await findTokenNetwork(c.env, d.address, EVM_NETWORKS);
+      if (net) return showToken(c, net, d.address);
+      return showWallet(c, d.address, "evm");
+    }
+    case "gt_token":
+      if (!networkAllowed(tierOf(c.user), d.network)) return lockedNetwork(c, d.network);
+      return showToken(c, d.network, d.address);
+    case "gt_pool": {
+      if (!networkAllowed(tierOf(c.user), d.network)) return lockedNetwork(c, d.network);
+      const pool = await getPool(c.env, d.network, d.pool);
+      if (!pool?.baseTokenAddress) return send(c.env, c.chat, t(c.lang, "not_found", { q: esc(short(d.pool)) }));
+      return showToken(c, d.network, pool.baseTokenAddress);
+    }
+    case "cg_coin":
+      return showCoin(c, d.id);
+    case "query": {
+      const r = await search(c.env, d.text);
+      if (!r.coins.length) return send(c.env, c.chat, t(c.lang, "not_found", { q: esc(d.text) }));
+      const clear = pickCoin(d.text, r.coins);
+      if (clear) return showCoin(c, clear.id);
+      const kb: Keyboard = r.coins.map((x) => [
+        { text: `${x.symbol} · ${x.name}${x.rank ? ` #${x.rank}` : ""}`, callback_data: cb("cs", "cg", x.id) },
+      ]);
+      kb.push(backRow(c.lang));
+      return send(c.env, c.chat, t(c.lang, "pick_coin"), kb);
+    }
+  }
+}
+
+async function lockedNetwork(c: Ctx, network: string) {
+  return reply(c, t(c.lang, "network_locked", { net: NETWORK_NAME[network] ?? network }), [premiumRow(c.lang), backRow(c.lang)]);
+}
+
+const premiumRow = (lang: string) => [{ text: t(lang, "btn_premium"), callback_data: "prem" }];
+
+async function showToken(c: Ctx, network: string, address: string, known?: Awaited<ReturnType<typeof tokenInfo>>["info"]) {
+  if (!(await useSafetyCheck(c.env.DB, c.user))) {
+    return reply(c, t(c.lang, "safety_limit", { max: LIMITS.free.safetyPerDay }), [premiumRow(c.lang), backRow(c.lang)]);
+  }
+  const [info, pools] = await Promise.all([
+    known ? Promise.resolve(known) : tokenInfo(c.env, network, address).then((r) => r.info),
+    tokenPools(c.env, network, address),
+  ]);
+  if (!info) return reply(c, t(c.lang, "not_found", { q: esc(short(address)) }));
+  const pool = topPool(pools.pools);
+  await kvSet(c.env.DB, `sym:${network}:${address}`, JSON.stringify({ sym: info.symbol, pool: pool?.address ?? null }));
+  const card = tokenCard(c.lang, info, pool);
+  return reply(c, card.text, card.keyboard);
+}
+
+async function showCoin(c: Ctx, id: string) {
+  const coin = await coinInfo(c.env, id);
+  if (!coin.ok) return reply(c, t(c.lang, "not_found", { q: esc(id) }));
+  await kvSet(c.env.DB, `sym:cg:${id}`, JSON.stringify({ sym: coin.symbol, pool: null }));
+  const card = coinCard(c.lang, coin);
+  return reply(c, card.text, card.keyboard);
+}
+
+/** network "evm" means: look across all EVM networks and offer the ones with holdings. */
+async function showWallet(c: Ctx, address: string, network: string) {
+  const nets = network === "evm" ? [...EVM_NETWORKS] : [network];
+  const r = await walletBalances(c.env, address, nets);
+  const byNet = new Map<string, number>();
+  for (const b of r.balances) {
+    const n = b.network || nets[0];
+    byNet.set(n, (byNet.get(n) ?? 0) + (b.valueUsd ?? 0));
+  }
+  const watchNets = network === "evm" ? [...byNet.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n) : [network];
+  const card = walletCard(c.lang, address, watchNets[0] ?? nets[0], r.totalUsd, r.balances, watchNets.length ? watchNets : [nets[0]]);
+  return reply(c, card.text, card.keyboard);
+}
+
+// ---------- list, premium, scout, language ----------
+
+async function showList(c: Ctx) {
+  const ws = await listWatches(c.env.DB, c.user.id);
+  if (!ws.length) return reply(c, t(c.lang, "list_empty"), [backRow(c.lang)]);
+  const tier = tierOf(c.user);
+  const n = counts(ws);
+  const head = t(c.lang, "list_title", {
+    tier: tier === "premium" && c.user.premium_until ? t(c.lang, "tier_premium", { date: dateStr(c.lang, c.user.premium_until) }) : t(c.lang, tier === "premium" ? "premium_tag" : "tier_free"),
+    w: n.wallets,
+    wmax: LIMITS[tier].wallets,
+    a: n.assets,
+    amax: LIMITS[tier].assets,
+  });
+  const lines = ws.map((w) => {
+    const icon = w.kind === "wallet" ? "👛" : "🔔";
+    const net = w.network === "cg" ? "" : ` · ${NETWORK_NAME[w.network] ?? w.network}`;
+    const name = w.kind === "wallet" ? `<code>${short(w.target)}</code>` : `<b>${esc(w.label ?? w.target)}</b>`;
+    const rule = w.kind === "wallet" ? "" : ` · ${ruleText(c.lang, parseRule(w.rule))}`;
+    return `${icon} ${name}${net}${rule}`;
+  });
+  const kb: Keyboard = [];
+  for (let i = 0; i < ws.length; i += 3) {
+    kb.push(ws.slice(i, i + 3).map((w) => ({ text: `✖ ${w.kind === "wallet" ? short(w.target) : (w.label ?? w.target).slice(0, 12)}`, callback_data: `rm|${w.id}` })));
+  }
+  kb.push(backRow(c.lang));
+  return reply(c, [head, "", ...lines].join("\n"), kb);
+}
+
+async function showPremium(c: Ctx) {
+  const price = c.env.PREMIUM_PRICE_USDC;
+  const days = c.env.PREMIUM_DAYS;
+  const active = isPremium(c.user, Date.now());
+  const head =
+    active && c.user.premium_until
+      ? t(c.lang, "premium_active", { date: dateStr(c.lang, c.user.premium_until), days })
+      : active
+        ? t(c.lang, "premium_tag")
+        : "";
+  const soon = c.env.MERCHANT_WALLET ? "" : t(c.lang, "pay_unset");
+  const body = [head, t(c.lang, "premium_pitch", { price, days }), soon].filter(Boolean).join("\n\n");
+  const kb: Keyboard = c.env.MERCHANT_WALLET ? [[{ text: t(c.lang, "btn_pay", { price }), callback_data: "pay" }]] : [];
+  kb.push(backRow(c.lang));
+  return reply(c, body, kb);
+}
+
+async function startPayment(c: Ctx) {
+  if (!c.env.MERCHANT_WALLET || !c.env.PUBLIC_URL) return reply(c, t(c.lang, "pay_unset"), [backRow(c.lang)]);
+  const ref = newReference();
+  await c.env.DB.prepare("INSERT INTO payments (reference, user_id, amount, created_at) VALUES (?, ?, ?, ?)")
+    .bind(ref, c.user.id, c.env.PREMIUM_PRICE_USDC, Date.now())
+    .run();
+  const url = `${c.env.PUBLIC_URL}/pay?r=${ref}`;
+  return send(c.env, c.chat, t(c.lang, "pay_intro", { price: c.env.PREMIUM_PRICE_USDC, days: c.env.PREMIUM_DAYS }), [
+    [{ text: t(c.lang, "btn_pay", { price: c.env.PREMIUM_PRICE_USDC }), url }],
+    [{ text: t(c.lang, "btn_paid"), callback_data: `pc|${ref}` }],
+  ]);
+}
+
+async function showScout(c: Ctx) {
+  const premium = isPremium(c.user, Date.now());
+  const cur = await c.env.DB.prepare("SELECT preset FROM scout_filters WHERE user_id = ?").bind(c.user.id).first<{ preset: string }>();
+  if (!premium) {
+    const last = await kvGet(c.env.DB, "scout:last");
+    const sample = last ? "\n\n" + t(c.lang, "scout_locked") + "\n\n" + last : "\n\n" + t(c.lang, "premium_only");
+    return reply(c, t(c.lang, "scout_pick") + sample, [premiumRow(c.lang), backRow(c.lang)]);
+  }
+  const presetName = (p: string) => t(c.lang, `btn_${p}` as "btn_careful");
+  const now = cur ? "\n\n" + t(c.lang, "scout_now", { preset: presetName(cur.preset) }) : "";
+  return reply(c, t(c.lang, "scout_pick") + now, [
+    (["careful", "balanced", "degen"] as Preset[]).map((p) => ({ text: (cur?.preset === p ? "✓ " : "") + presetName(p), callback_data: `sc|${p}` })),
+    [{ text: t(c.lang, "btn_off"), callback_data: "sc|off" }],
+    backRow(c.lang),
+  ]);
+}
+
+async function toggleLang(c: Ctx) {
+  const lang = c.lang === "uk" ? "en" : "uk";
+  await setUserField(c.env.DB, c.user.id, "lang", lang);
+  c.lang = lang;
+  return reply(c, t(lang, "lang_set") + "\n\n" + t(lang, "menu"), menuKeyboard(lang));
+}
+
+// ---------- watches ----------
+
+async function symOf(env: Env, network: string, target: string): Promise<{ sym: string; pool: string | null }> {
+  const v = await kvGet(env.DB, `sym:${network}:${target}`);
+  if (v) return JSON.parse(v);
+  return { sym: network === "cg" ? target.toUpperCase() : short(target), pool: null };
+}
+
+async function currentPrice(env: Env, network: string, target: string): Promise<number | null> {
+  if (network === "cg") return (await coinPrices(env, [target])).prices.get(target)?.price ?? null;
+  return (await tokenPrices(env, network, [target])).prices.get(target)?.price ?? null;
+}
+
+/** Check limits for a NEW watch. Returns an error text or null. */
+async function limitError(c: Ctx, kind: "wallet" | "asset", network: string, isNew: boolean): Promise<string | null> {
+  const tier = tierOf(c.user);
+  if (!networkAllowed(tier, network)) return t(c.lang, "network_locked", { net: NETWORK_NAME[network] ?? network });
+  if (!isNew) return null;
+  const n = counts(await listWatches(c.env.DB, c.user.id));
+  if (kind === "wallet" && n.wallets >= LIMITS[tier].wallets)
+    return t(c.lang, "limit_wallets", { n: n.wallets, max: LIMITS[tier].wallets, pmax: LIMITS.premium.wallets });
+  if (kind === "asset" && n.assets >= LIMITS[tier].assets)
+    return t(c.lang, "limit_assets", { n: n.assets, max: LIMITS[tier].assets, pmax: LIMITS.premium.assets });
+  return null;
+}
+
+async function setAssetRule(c: Ctx, network: string, target: string, patch: Rule) {
+  const kind = network === "cg" ? "coin" : "token";
+  const existing = await getWatch(c.env.DB, c.user.id, kind, network, target);
+  const err = await limitError(c, "asset", network, !existing);
+  if (err) return reply(c, err, [premiumRow(c.lang), backRow(c.lang)]);
+  const { sym, pool } = await symOf(c.env, network, target);
+  const price = await currentPrice(c.env, network, target);
+  const rule: Rule = { ...parseRule(existing?.rule), ...patch };
+  await addWatch(
+    c.env.DB,
+    { user_id: c.user.id, kind, network, target, label: sym, rule, ref_price: price },
+    isPremium(c.user, Date.now()),
+  );
+  if (pool && kind === "token") {
+    await c.env.DB.prepare("UPDATE targets SET pool = COALESCE(pool, ?) WHERE kind = 'token' AND network = ? AND target = ?")
+      .bind(pool, network, target)
+      .run();
+  }
+  return reply(c, t(c.lang, "watch_added", { sym: esc(sym), rule: ruleText(c.lang, rule), price: usd(price) }), [
+    [{ text: t(c.lang, "btn_list"), callback_data: "ls" }],
+    backRow(c.lang),
+  ]);
+}
+
+async function watchWallet(c: Ctx, network: string, address: string) {
+  const existing = await getWatch(c.env.DB, c.user.id, "wallet", network, address);
+  const err = await limitError(c, "wallet", network, !existing);
+  if (err) return reply(c, err, [premiumRow(c.lang), backRow(c.lang)]);
+  const premium = isPremium(c.user, Date.now());
+  await addWatch(c.env.DB, { user_id: c.user.id, kind: "wallet", network, target: address, label: short(address), rule: {}, ref_price: null }, premium);
+  return reply(
+    c,
+    t(c.lang, "wallet_added", {
+      addr: short(address),
+      net: NETWORK_NAME[network] ?? network,
+      min: (premium ? LIMITS.premium : LIMITS.free).walletEveryMin,
+    }),
+    [[{ text: t(c.lang, "btn_list"), callback_data: "ls" }], backRow(c.lang)],
+  );
+}
+
+async function answerPending(c: Ctx, text: string): Promise<boolean> {
+  let p: { k: "above" | "below"; n: string; t: string };
+  try {
+    p = JSON.parse(c.user.pending!);
+  } catch {
+    await setUserField(c.env.DB, c.user.id, "pending", null);
+    return false;
+  }
+  const value = parseTyped(text);
+  if (value === null || value <= 0) {
+    // Not a number: drop the question and treat the text as a new paste.
+    await setUserField(c.env.DB, c.user.id, "pending", null);
+    return false;
+  }
+  await setUserField(c.env.DB, c.user.id, "pending", null);
+  await setAssetRule(c, p.n, p.t, p.k === "above" ? { above: value } : { below: value });
+  return true;
+}
+
+// ---------- callbacks ----------
+
+async function onCallback(env: Env, q: TgCallback) {
+  const user = await getUser(env.DB, q.from.id);
+  if (!user || !q.message) {
+    await answer(env, q.id);
+    return;
+  }
+  const c: Ctx = { env, user, lang: user.lang, chat: q.message.chat.id, editId: q.message.message_id };
+  const { action, network, target, extra } = parseCb(q.data ?? "");
+  const premium = isPremium(user, Date.now());
+  await answer(env, q.id);
+  try {
+    switch (action) {
+      case "m":
+        return reply(c, t(c.lang, "menu"), menuKeyboard(c.lang));
+      case "add":
+        return send(env, c.chat, t(c.lang, "add_prompt"));
+      case "chk":
+        return send(env, c.chat, t(c.lang, "check_prompt"));
+      case "ls":
+        return showList(c);
+      case "rm":
+        await removeWatch(env.DB, user.id, Number(network ?? q.data?.split("|")[1]));
+        return showList(c);
+      case "prem":
+        return showPremium(c);
+      case "pay":
+        return startPayment(c);
+      case "pc": {
+        const ref = q.data!.split("|")[1];
+        const { checkPayment } = await import("../scheduler");
+        const ok = await checkPayment(env, ref);
+        if (!ok) await send(env, c.chat, t(c.lang, "pay_waiting"));
+        return;
+      }
+      case "sc": {
+        const preset = q.data!.split("|")[1];
+        if (!preset) return showScout(c);
+        if (!premium) return showScout(c);
+        if (preset === "off") {
+          await env.DB.prepare("DELETE FROM scout_filters WHERE user_id = ?").bind(user.id).run();
+          return reply(c, t(c.lang, "scout_off"), [backRow(c.lang)]);
+        }
+        if (!isPreset(preset)) return;
+        await env.DB.prepare("INSERT INTO scout_filters (user_id, preset) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET preset = excluded.preset")
+          .bind(user.id, preset)
+          .run();
+        return reply(c, t(c.lang, "scout_on", { preset: t(c.lang, `btn_${preset}` as "btn_careful") }), [backRow(c.lang)]);
+      }
+      case "lang":
+        return toggleLang(c);
+      case "help":
+        return reply(c, t(c.lang, "help"), [backRow(c.lang)]);
+      case "al": {
+        const { sym } = await symOf(env, network!, target!);
+        const v = rulePicker(c.lang, network!, target!, sym);
+        return send(env, c.chat, v.text, v.keyboard);
+      }
+      case "pr":
+        return setAssetRule(c, network!, target!, { pct: Number(extra) });
+      case "pa":
+      case "pb": {
+        const k = action === "pa" ? "above" : "below";
+        const price = await currentPrice(env, network!, target!);
+        await setUserField(env.DB, user.id, "pending", JSON.stringify({ k, n: network, t: target }));
+        const ex = price ? usd(price * (k === "above" ? 1.2 : 0.8)).replace("$", "") : "1.5";
+        return send(env, c.chat, t(c.lang, k === "above" ? "ask_above" : "ask_below", { ex }));
+      }
+      case "wh":
+        if (!premium) return send(env, c.chat, t(c.lang, "premium_only"), [premiumRow(c.lang)]);
+        return send(env, c.chat, whalePicker(c.lang, network!, target!).text, whalePicker(c.lang, network!, target!).keyboard);
+      case "wv":
+        if (!premium) return send(env, c.chat, t(c.lang, "premium_only"), [premiumRow(c.lang)]);
+        return setAssetRule(c, network!, target!, { whaleUsd: Number(extra) });
+      case "iw":
+        c.editId = undefined;
+        return showWallet(c, target!, network!);
+      case "ww":
+        return watchWallet(c, network!, target!);
+      case "cs":
+        return showCoin(c, target!);
+      case "tk":
+        c.editId = undefined;
+        return showToken(c, network!, target!);
+    }
+  } catch (e) {
+    console.error("callback", action, e);
+    await send(env, c.chat, t(c.lang, "oops"));
+  }
+}

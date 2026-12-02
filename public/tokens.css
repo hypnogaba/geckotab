@@ -1,0 +1,90 @@
+/* Hallmark · tokens · theme: Coral, accent retuned to gecko lime · genre: modern-minimal
+ * Every colour and font on the page comes from here. Add a token before using a new value.
+ */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Paper and ink: warm grey, tinted toward the coral hue, never pure white or black */
+  --color-paper: oklch(97.6% 0.005 70);
+  --color-paper-2: oklch(95% 0.007 70);
+  --color-surface: oklch(99.3% 0.003 70);
+  --color-ink: oklch(21% 0.012 50);
+  --color-ink-2: oklch(38% 0.012 55);
+  --color-ink-3: oklch(50% 0.011 60);
+  --color-rule: oklch(90% 0.008 70);
+  --color-rule-2: oklch(82% 0.01 70);
+  --color-on-ink: oklch(97.6% 0.005 70);
+  --color-ink-hover: oklch(32% 0.014 50);
+
+  /* Gecko lime: bright lime only on dark surfaces and thin lines, a deep green for text on paper */
+  --color-accent: oklch(90% 0.19 125);
+  --color-accent-line: oklch(82% 0.2 128);
+  --color-accent-ink: oklch(45% 0.13 140);
+  --color-accent-wash: oklch(95.5% 0.05 125);
+  --color-focus: oklch(55% 0.16 140);
+  --color-band: oklch(22% 0.015 130);
+  --color-band-ink: oklch(94% 0.01 120);
+  --color-band-ink-2: oklch(76% 0.015 120);
+
+  /* Verdict dots */
+  --color-ok: oklch(56% 0.13 152);
+  --color-warn: oklch(72% 0.15 75);
+  --color-bad: oklch(53% 0.2 25);
+  --color-unknown: oklch(66% 0.01 60);
+  --color-bad-ink: oklch(46% 0.17 25);
+
+  /* Type: one family plus a mono for addresses and numbers */
+  --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-display: clamp(2.5rem, 4.6vw + 0.6rem, 4.5rem);
+  --text-h2: clamp(1.5rem, 1.4vw + 1.05rem, 2rem);
+  --text-h3: 1.25rem;
+  --text-lede: clamp(1.125rem, 0.4vw + 1rem, 1.3125rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
+  --text-micro: 0.8125rem;
+
+  --tracking-display: -0.035em;
+  --tracking-h2: -0.022em;
+
+  /* Spacing: 4 point named scale */
+  --space-3xs: 4px;
+  --space-2xs: 8px;
+  --space-xs: 12px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 128px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+
+  --wrap: 1120px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --shadow-card: 0 1px 2px oklch(21% 0.012 50 / 0.05), 0 8px 24px -12px oklch(21% 0.012 50 / 0.12);
+}

@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:BC;src:url(../public/fonts/barlow-condensed-latin-700-normal.woff2)}@font-face{font-family:B;src:url(../public/fonts/barlow-latin-400-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#ffc629;font-family:BC;color:#121314;position:relative;overflow:hidden}
+.brand{position:absolute;left:64px;top:52px;display:flex;align-items:center;gap:16px;font-size:44px}.brand img{width:56px;height:56px}
+h1{position:absolute;left:64px;top:140px;margin:0;font-size:118px;line-height:.9;text-transform:uppercase;letter-spacing:-2px}
+.board{position:absolute;left:64px;right:64px;bottom:56px;background:#141517;border-radius:6px;padding:22px 26px;display:flex;align-items:center;gap:26px;font-size:40px}
+.fl{display:flex;gap:3px}.f{width:38px;height:54px;display:grid;place-items:center;color:#f3efe4;border-radius:3px;background:linear-gradient(#2d3035,#26282c 49%,#0b0b0c 49%,#0b0b0c 51%,#26282c 51%)}
+.g .f{color:#34d07b}.lamp{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff55 0 20%,transparent 21%),#34d07b}
+.sub{position:absolute;right:64px;top:62px;font-family:B;font-size:28px;max-width:420px;text-align:right;line-height:1.3}
+</style></head><body>
+<div class="brand"><img src="../public/logo.svg">GeckoTab</div>
+<p class="sub">Token checks and alerts in Telegram, explained in plain words</p>
+<h1>Check a token<br>before you buy it</h1>
+<div class="board"><div class="fl" id="a"></div><span class="lamp"></span><div class="fl g" id="b"></div></div>
+<script>function put(id,t){var e=document.getElementById(id);for(var c of t){var s=document.createElement('span');s.className='f';s.textContent=c;e.appendChild(s)}}put('a','BONK  SOL');put('b','LOOKS FINE')</script>
+</body></html>

@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T10:51:19Z",
+  "title": "Design System: GeckoTab",
+  "extensions": {
+    "colorMeta": {
+      "sign": {
+        "role": "primary",
+        "displayName": "Wayfinding Yellow",
+        "canonical": "#ffc629",
+        "oklch": "oklch(85.5% 0.166 86.2)",
+        "tonalRamp": [
+          "#130900",
+          "#312200",
+          "#553e00",
+          "#7a5c08",
+          "#a27c0d",
+          "#ca9e2b",
+          "#f9c01c",
+          "#feedc7"
+        ]
+      },
+      "sign-hover": {
+        "role": "primary",
+        "displayName": "Lit Yellow",
+        "canonical": "#ffd34f",
+        "oklch": "oklch(88.2% 0.153 90.1)",
+        "tonalRamp": [
+          "#120a00",
+          "#2f2301",
+          "#514007",
+          "#775e01",
+          "#9f7e01",
+          "#c6a025",
+          "#efc43c",
+          "#feeec2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Sign Black",
+        "canonical": "#121314",
+        "oklch": "oklch(18.6% 0.003 248.0)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c8c9cb",
+          "#edeff0"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Worn Signage Brown-Grey",
+        "canonical": "#3b3a33",
+        "oklch": "oklch(34.7% 0.012 100.3)",
+        "tonalRamp": [
+          "#0c0b06",
+          "#26251f",
+          "#43423b",
+          "#63615a",
+          "#84837b",
+          "#a6a59d",
+          "#cbc9c1",
+          "#f0efe6"
+        ]
+      },
+      "floor": {
+        "role": "neutral",
+        "displayName": "Terminal Floor Grey",
+        "canonical": "#e3e5e6",
+        "oklch": "oklch(92.1% 0.003 228.8)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242526",
+          "#414243",
+          "#606162",
+          "#818383",
+          "#a3a5a6",
+          "#c7c9ca",
+          "#edeff0"
+        ]
+      },
+      "board": {
+        "role": "neutral",
+        "displayName": "Board Housing",
+        "canonical": "#141517",
+        "oklch": "oklch(19.5% 0.004 264.5)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#a4a5a8",
+          "#c8c9cc",
+          "#edeef1"
+        ]
+      },
+      "alert-plate": {
+        "role": "neutral",
+        "displayName": "Alert Plate",
+        "canonical": "#1c1e21",
+        "oklch": "oklch(23.4% 0.007 258.4)",
+        "tonalRamp": [
+          "#090b0e",
+          "#232528",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a2a5a9",
+          "#c6c9cd",
+          "#eceff3"
+        ]
+      },
+      "tile": {
+        "role": "neutral",
+        "displayName": "Flap Graphite",
+        "canonical": "#26282c",
+        "oklch": "oklch(27.6% 0.008 264.4)",
+        "tonalRamp": [
+          "#090b0f",
+          "#232529",
+          "#404246",
+          "#5f6166",
+          "#808287",
+          "#a2a5aa",
+          "#c6c9ce",
+          "#eceef4"
+        ]
+      },
+      "tile-hi": {
+        "role": "neutral",
+        "displayName": "Flap Top",
+        "canonical": "#2d3035",
+        "oklch": "oklch(30.8% 0.010 260.7)",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252a",
+          "#3f4247",
+          "#5e6167",
+          "#7f8288",
+          "#a1a5ab",
+          "#c5c9d0",
+          "#ebeff5"
+        ]
+      },
+      "hinge": {
+        "role": "neutral",
+        "displayName": "Hinge Black",
+        "canonical": "#0b0b0c",
+        "oklch": "oklch(15.0% 0.002 286.1)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616162",
+          "#828283",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeef0"
+        ]
+      },
+      "char": {
+        "role": "neutral",
+        "displayName": "Warm Flap White",
+        "canonical": "#f3efe4",
+        "oklch": "oklch(95.2% 0.015 90.2)",
+        "tonalRamp": [
+          "#0e0b05",
+          "#28251d",
+          "#454239",
+          "#646158",
+          "#868278",
+          "#a9a59b",
+          "#cdc9be",
+          "#f2eee3"
+        ]
+      },
+      "char-dim": {
+        "role": "neutral",
+        "displayName": "Dim Flap",
+        "canonical": "#a7a69f",
+        "oklch": "oklch(72.4% 0.010 100.0)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#262520",
+          "#43423c",
+          "#62615b",
+          "#83837c",
+          "#a6a59e",
+          "#cac9c2",
+          "#f0efe7"
+        ]
+      },
+      "board-rule": {
+        "role": "neutral",
+        "displayName": "Board Rule",
+        "canonical": "#2f3237",
+        "oklch": "oklch(31.6% 0.010 260.7)",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252a",
+          "#3f4247",
+          "#5e6167",
+          "#7f8288",
+          "#a1a5ab",
+          "#c5c9d0",
+          "#ebeff5"
+        ]
+      },
+      "tile-edge": {
+        "role": "neutral",
+        "displayName": "Tile Edge",
+        "canonical": "#3a3d43",
+        "oklch": "oklch(35.9% 0.011 264.4)",
+        "tonalRamp": [
+          "#090b10",
+          "#22252b",
+          "#3f4248",
+          "#5e6168",
+          "#7f8289",
+          "#a1a5ac",
+          "#c5c9d1",
+          "#ebeff6"
+        ]
+      },
+      "chip-edge": {
+        "role": "neutral",
+        "displayName": "Chip Edge",
+        "canonical": "#44474d",
+        "oklch": "oklch(39.7% 0.011 264.4)",
+        "tonalRamp": [
+          "#090b10",
+          "#22252a",
+          "#3f4248",
+          "#5e6168",
+          "#7f8289",
+          "#a2a5ac",
+          "#c6c9d0",
+          "#ebeff6"
+        ]
+      },
+      "plate-edge": {
+        "role": "neutral",
+        "displayName": "Plate Edge",
+        "canonical": "#4a4d53",
+        "oklch": "oklch(42.0% 0.011 264.5)",
+        "tonalRamp": [
+          "#090b10",
+          "#22252a",
+          "#3f4248",
+          "#5e6167",
+          "#7f8289",
+          "#a2a5ac",
+          "#c6c9d0",
+          "#ebeff6"
+        ]
+      },
+      "plate-seam": {
+        "role": "neutral",
+        "displayName": "Plate Seam",
+        "canonical": "#2c2d2f",
+        "oklch": "oklch(29.7% 0.004 264.5)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#414244",
+          "#606163",
+          "#818285",
+          "#a4a5a7",
+          "#c8c9cc",
+          "#edeef1"
+        ]
+      },
+      "lamp-ok": {
+        "role": "status",
+        "displayName": "Go Green",
+        "canonical": "#34d07b",
+        "oklch": "oklch(75.9% 0.176 154.0)",
+        "tonalRamp": [
+          "#001103",
+          "#002e15",
+          "#04502a",
+          "#177441",
+          "#219a59",
+          "#1dc470",
+          "#56ea93",
+          "#c8fed8"
+        ]
+      },
+      "lamp-caution": {
+        "role": "status",
+        "displayName": "Caution Amber",
+        "canonical": "#ffb21f",
+        "oklch": "oklch(81.7% 0.165 76.2)",
+        "tonalRamp": [
+          "#160700",
+          "#352000",
+          "#5a3b01",
+          "#80580f",
+          "#ab7717",
+          "#d9960e",
+          "#fbbd5b",
+          "#fdecd3"
+        ]
+      },
+      "lamp-danger": {
+        "role": "status",
+        "displayName": "Stop Red",
+        "canonical": "#ff4d3d",
+        "oklch": "oklch(67.1% 0.217 29.2)",
+        "tonalRamp": [
+          "#230000",
+          "#4c0302",
+          "#7c110a",
+          "#b6100a",
+          "#e83427",
+          "#f87a69",
+          "#fbb5aa",
+          "#fee9e5"
+        ]
+      },
+      "lamp-unknown": {
+        "role": "status",
+        "displayName": "Unlit Grey",
+        "canonical": "#9aa0a6",
+        "oklch": "oklch(70.3% 0.011 248.0)",
+        "tonalRamp": [
+          "#080c10",
+          "#21262a",
+          "#3d4348",
+          "#5c6267",
+          "#7d8389",
+          "#a0a6ac",
+          "#c4cad0",
+          "#e9eff6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only, uppercase."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads, FAQ head, closing band (larger)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Remarks verdict, scheduled head, FAQ questions, alert lines, fare heads."
+      },
+      "flap": {
+        "displayName": "Flap",
+        "purpose": "Characters on split-flap tiles, uppercase."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every plate button, uppercase."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column heads, board meta, tags, try-chips, fact terms, nav; uppercase, tracked."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentence-case prose with tabular figures; 600 for emphasis."
+      }
+    },
+    "shadows": [
+      {
+        "name": "board-hang",
+        "value": "0 30px 60px -30px rgba(0, 0, 0, 0.55)",
+        "purpose": "Hero board only, the one object that hangs off the wall."
+      },
+      {
+        "name": "lamp-lens",
+        "value": "inset 0 -2px 3px rgba(0, 0, 0, 0.35)",
+        "purpose": "Domed lens on status lamps; paired with a radial highlight. Not a glow."
+      },
+      {
+        "name": "inset-stroke",
+        "value": "inset 0 0 0 1px | 2px <color>",
+        "purpose": "Outlines on line buttons, board buttons and the input without layout shift."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-sign",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Button press (160ms) and FAQ arrow rotation (200ms)."
+      },
+      {
+        "name": "flap-fold",
+        "value": "90ms cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Top flap folding down on each character change."
+      },
+      {
+        "name": "flap-tick",
+        "value": "60ms",
+        "purpose": "Scramble tick; tile i settles at tick 3 + i so words land left to right."
+      },
+      {
+        "name": "loading-scramble",
+        "value": "90ms",
+        "purpose": "Token cell scrambles while a check is in flight."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Final text set at once; no scramble, fold, transitions or smooth scroll. Same when the tab is hidden."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "520px"
+      },
+      {
+        "name": "stacked",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Primary action plate: black with yellow letters, used for Open in Telegram.",
+      "html": "<a class=\"ds-btn ds-btn-ink\" href=\"#\">Open in Telegram <svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5h12.2l-4.6-4.6L12.7 4 21 12l-8.3 8-2.1-1.9 4.6-4.6H3z\" fill=\"currentColor\"/></svg></a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:0.5em;min-height:48px;padding:0 1.1em;font:700 1.125rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;letter-spacing:0.02em;text-transform:uppercase;text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:transform 160ms cubic-bezier(0.16,1,0.3,1),background-color 160ms;} .ds-btn:active{transform:translateY(1px);} .ds-arrow{width:1em;height:1em;flex:none;} .ds-btn-ink{background:var(--ink, #121314);color:var(--sign, #ffc629);} .ds-btn-ink:hover{background:#000;} .ds-btn-ink:focus-visible{outline:3px solid var(--ink, #121314);outline-offset:3px;}"
+    },
+    {
+      "name": "Sign Button",
+      "kind": "button",
+      "refersTo": "button-sign",
+      "description": "Yellow plate with black letters: the CHECK key on the board and the wallet action on /pay.",
+      "html": "<div style=\"background:#141517;padding:16px\"><button class=\"ds-btn ds-btn-sign\">Check</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:0.5em;min-height:48px;padding:0 1.1em;font:700 1.125rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;letter-spacing:0.02em;text-transform:uppercase;text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:transform 160ms cubic-bezier(0.16,1,0.3,1),background-color 160ms;} .ds-btn:active{transform:translateY(1px);} .ds-arrow{width:1em;height:1em;flex:none;} .ds-btn-sign{background:var(--sign, #ffc629);color:var(--ink, #121314);min-height:56px;min-width:128px;justify-content:center;font-size:1.3rem;} .ds-btn-sign:hover{background:#ffd34f;} .ds-btn-sign:focus-visible{outline:3px solid var(--sign, #ffc629);outline-offset:3px;}"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary action on yellow: 2px inset ink stroke.",
+      "html": "<div style=\"background:#ffc629;padding:16px\"><a class=\"ds-btn ds-btn-line\" href=\"#\">Free and Premium</a></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:0.5em;min-height:48px;padding:0 1.1em;font:700 1.125rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;letter-spacing:0.02em;text-transform:uppercase;text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:transform 160ms cubic-bezier(0.16,1,0.3,1),background-color 160ms;} .ds-btn:active{transform:translateY(1px);} .ds-arrow{width:1em;height:1em;flex:none;} .ds-btn-line{background:transparent;color:var(--ink, #121314);box-shadow:inset 0 0 0 2px var(--ink, #121314);} .ds-btn-line:hover{background:rgba(18,19,20,0.06);} .ds-btn-line:focus-visible{outline:3px solid var(--ink, #121314);outline-offset:3px;}"
+    },
+    {
+      "name": "Board Button",
+      "kind": "button",
+      "refersTo": "button-board",
+      "description": "Secondary action on black surfaces: 1px inset stroke, turns yellow on hover.",
+      "html": "<div style=\"background:#141517;padding:16px\"><a class=\"ds-btn ds-btn-board\" href=\"#\">Open on GeckoTerminal <svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5h12.2l-4.6-4.6L12.7 4 21 12l-8.3 8-2.1-1.9 4.6-4.6H3z\" fill=\"currentColor\"/></svg></a></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:0.5em;min-height:48px;padding:0 1.1em;font:700 1.125rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;letter-spacing:0.02em;text-transform:uppercase;text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:transform 160ms cubic-bezier(0.16,1,0.3,1),background-color 160ms;} .ds-btn:active{transform:translateY(1px);} .ds-arrow{width:1em;height:1em;flex:none;} .ds-btn-board{background:transparent;color:var(--char, #f3efe4);box-shadow:inset 0 0 0 1px #4a4d53;min-height:44px;font-size:1rem;} .ds-btn-board:hover{box-shadow:inset 0 0 0 1px var(--sign, #ffc629);color:var(--sign, #ffc629);} .ds-btn-board:focus-visible{outline:3px solid var(--sign, #ffc629);outline-offset:3px;}"
+    },
+    {
+      "name": "Check Input",
+      "kind": "input",
+      "refersTo": "input-check",
+      "description": "Token field on the board: a flap-graphite plate with a yellow caret and yellow focus stroke.",
+      "html": "<div class=\"ds-check\"><label for=\"ds-q\">Solana or EVM token address, pump.fun or GeckoTerminal link</label><input id=\"ds-q\" placeholder=\"Token address or link\"></div>",
+      "css": ".ds-check{background:#141517;padding:16px;display:grid;gap:10px;} .ds-check label{font:400 1rem/1.4 \"Barlow\",system-ui,sans-serif;color:var(--char-dim, #a7a69f);} .ds-check input{height:56px;padding:0 16px;border:0;border-radius:2px;background:var(--tile, #26282c);color:var(--char, #f3efe4);caret-color:var(--sign, #ffc629);font:600 1.15rem/1 \"Barlow\",system-ui,sans-serif;box-shadow:inset 0 0 0 1px #3a3d43;} .ds-check input::placeholder{color:#9a9993;} .ds-check input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--sign, #ffc629);}"
+    },
+    {
+      "name": "Header Sign Band",
+      "kind": "nav",
+      "refersTo": "header-band",
+      "description": "Sticky yellow band with pictogram, condensed name, uppercase nav and the ink button.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 32 32\" width=\"34\" height=\"34\" aria-hidden=\"true\"><rect width=\"32\" height=\"32\" rx=\"3\" fill=\"#141517\"/><rect x=\"2.5\" y=\"2.5\" width=\"27\" height=\"27\" rx=\"2\" fill=\"#26282c\"/><path d=\"M21.3 10.7A7.5 7.5 0 1 0 23.3 17.9H16.6\" fill=\"none\" stroke=\"#ffc629\" stroke-width=\"3.4\"/><rect x=\"2.5\" y=\"15.4\" width=\"27\" height=\"1.2\" fill=\"#0b0b0c\"/></svg>GeckoTab</a><nav class=\"ds-nav\"><a href=\"#\">Check a token</a><a href=\"#\">Alerts</a><a href=\"#\">Questions</a></nav></header>",
+      "css": ".ds-top{display:flex;align-items:center;gap:24px;min-height:64px;padding:0 24px;background:var(--sign, #ffc629);color:var(--ink, #121314);border-bottom:2px solid var(--ink, #121314);} .ds-brand{display:inline-flex;align-items:center;gap:10px;font:700 1.6rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;color:inherit;text-decoration:none;} .ds-nav{display:flex;gap:22px;margin-left:auto;font:600 1.05rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;text-transform:uppercase;letter-spacing:0.04em;} .ds-nav a{color:inherit;text-decoration:none;padding:8px 0;} .ds-nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:0.2em;} .ds-nav a:focus-visible,.ds-brand:focus-visible{outline:3px solid var(--ink, #121314);outline-offset:3px;}"
+    },
+    {
+      "name": "Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Outlined uppercase category tags on the alerts board; Premium swaps to yellow.",
+      "html": "<div style=\"background:#141517;padding:16px;display:flex;gap:8px\"><span class=\"ds-tag\">Wallet</span><span class=\"ds-tag ds-tag-prem\">Premium</span></div>",
+      "css": ".ds-tag{font:600 0.85rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;text-transform:uppercase;letter-spacing:0.1em;color:var(--char-dim, #a7a69f);border:1px solid #44474d;padding:5px 8px;border-radius:2px;} .ds-tag-prem{color:var(--sign, #ffc629);border-color:var(--sign, #ffc629);}"
+    },
+    {
+      "name": "Board Row with Flaps and Lamp",
+      "kind": "custom",
+      "refersTo": "flap-tile",
+      "description": "Signature split-flap row: hinged graphite tiles, a status lamp and the status word in the lamp color.",
+      "html": "<div class=\"ds-board\"><button class=\"ds-row\" data-level=\"caution\"><span class=\"ds-flaps\"><span class=\"ds-f\">B</span><span class=\"ds-f\">O</span><span class=\"ds-f\">N</span><span class=\"ds-f\">K</span></span><span class=\"ds-status\"><span class=\"ds-lamp\"></span><span class=\"ds-flaps\"><span class=\"ds-f\">B</span><span class=\"ds-f\">E</span><span class=\"ds-f\"> </span><span class=\"ds-f\">C</span><span class=\"ds-f\">A</span><span class=\"ds-f\">R</span><span class=\"ds-f\">E</span><span class=\"ds-f\">F</span><span class=\"ds-f\">U</span><span class=\"ds-f\">L</span></span></span></button></div>",
+      "css": ".ds-board{background:var(--board, #141517);padding:20px;border-radius:4px;box-shadow:0 30px 60px -30px rgba(0,0,0,0.55);font:700 1.1rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;} .ds-row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:10px 6px;background:none;border:0;border-top:1px solid #2f3237;border-bottom:1px solid #2f3237;color:inherit;font:inherit;cursor:pointer;} .ds-row:hover{background:rgba(255,255,255,0.025);} .ds-row:focus-visible{outline:3px solid var(--sign, #ffc629);outline-offset:3px;} .ds-row[data-level=caution]{--lamp:var(--lamp-caution, #ffb21f);} .ds-flaps{display:flex;gap:2px;} .ds-f{display:inline-grid;place-items:center;width:1.02em;height:1.42em;border-radius:2px;color:var(--char, #f3efe4);text-transform:uppercase;background:linear-gradient(var(--tile-hi, #2d3035),var(--tile, #26282c) 49%,var(--hinge, #0b0b0c) 49%,var(--hinge, #0b0b0c) 51%,var(--tile, #26282c) 51%);} .ds-status{display:flex;align-items:center;gap:10px;} .ds-status .ds-f{color:var(--lamp);} .ds-lamp{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff55 0 20%,transparent 21%),var(--lamp,#3a3d43);box-shadow:inset 0 -2px 3px rgba(0,0,0,0.35);}"
+    },
+    {
+      "name": "Overhead Direction Sign",
+      "kind": "custom",
+      "refersTo": "overhead-sign",
+      "description": "Black sign strip split into segments by 2px seams, yellow condensed destinations with arrows.",
+      "html": "<div class=\"ds-overhead\"><p class=\"ds-dir\">Paste anything <svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5h12.2l-4.6-4.6L12.7 4 21 12l-8.3 8-2.1-1.9 4.6-4.6H3z\" fill=\"currentColor\"/></svg></p><p class=\"ds-dir\">Pick alerts <svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5h12.2l-4.6-4.6L12.7 4 21 12l-8.3 8-2.1-1.9 4.6-4.6H3z\" fill=\"currentColor\"/></svg></p></div>",
+      "css": ".ds-overhead{display:grid;grid-template-columns:1fr 1fr;} .ds-dir{margin:0;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--ink, #121314);color:var(--sign, #ffc629);padding:22px 26px;font:700 1.8rem/1 \"Barlow Condensed\",\"Arial Narrow\",sans-serif;text-transform:uppercase;letter-spacing:0.01em;white-space:nowrap;border-left:2px solid #2c2d2f;} .ds-dir:first-child{border-left:0;border-radius:4px 0 0 4px;} .ds-dir:last-child{border-radius:0 4px 4px 0;} .ds-arrow{width:1.05em;height:1.05em;flex:none;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departures Hall",
+    "overview": "Every token is a flight and every check lands on a departures board. The page is built from two airport materials: wayfinding signs (flat yellow fields carrying black condensed type) and a black split-flap board (graphite tiles with a hinge line and warm white characters). Between them sits the terminal floor, a quiet cool grey that the signs hang over. Status is said in plain words on the board (LOOKS FINE, BE CAREFUL, HIGH RISK, NO DATA) and confirmed by a lit lamp.\n\nDensity follows the airport: signs are big, terse and uppercase; the board is dense, tabular and monospaced in feel through fixed-width tiles; prose is short, sentence case and set in the plain humanist sibling face. Surfaces alternate by section between floor grey, board black and sign yellow, so the scroll reads as walking under a sequence of signs. The hero straddles two materials: the yellow sign field runs behind the top half of the board and the floor grey behind its lower half.\n\nThe world rejects the crypto category default: dark neon gradients, phone mockups and feature card grids. Nothing on the page emits light except the status lamps.",
+    "keyCharacteristics": [
+      "Three grounds only: sign yellow, sign black and board graphite, terminal floor grey.",
+      "Hue beyond those grounds appears only as a status lamp color.",
+      "Barlow Condensed for signs, flaps, labels and buttons; Barlow for sentences.",
+      "Square signage geometry: 2px plates, 4px housings, circles only for lamps.",
+      "One signature motion: characters flip and settle left to right when a result lands.",
+      "Solid SVG sign pictograms as icons; arrows lead every directional action."
+    ],
+    "rules": [
+      {
+        "name": "The Three Grounds Rule",
+        "body": "Every surface is yellow, black or floor grey. A new section picks one of the three; it never introduces a tinted or gradient ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lamp Means Status Rule",
+        "body": "Green, amber, red and grey appear only as a verdict: on a lamp, on the status flaps of the same row, on the remarks headline and bullets of that row, or on a status line. Unknown is grey, never green.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Condensed uppercase speaks as the sign or the board; sentence-case Barlow speaks as the notice. A sentence of more than one clause is never set in the condensed face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tile Unit Rule",
+        "body": "Board column widths are multiples of the tile, never arbitrary pixels, so every column holds a whole number of flaps.",
+        "section": "layout"
+      },
+      {
+        "name": "The Only Lamps Glow Rule",
+        "body": "Nothing emits light: no outer glows, neon edges or colored shadows. Lamps read as lit through color and their lens highlight alone.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do choose every surface from sign yellow, board black or floor grey, and set text in ink on light grounds and flap white on dark ones.",
+      "Do give every verdict a lamp, a plain-word status in flaps, and reasons in sentence case underneath.",
+      "Do show missing data with the grey lamp and NO DATA, never green.",
+      "Do size board columns in whole tiles and keep flaps on one line.",
+      "Do use 2px radius for plates, 4px for housings, and circles only for lamps.",
+      "Do lead directional actions with a solid SVG sign arrow inheriting `currentColor`.",
+      "Do honor reduced motion by landing final text immediately."
+    ],
+    "donts": [
+      "Don't use dark neon gradients, phone mockups or feature card grids.",
+      "Don't add glows, colored shadows or a second floating object; the hero board is the only shadowed element.",
+      "Don't use green, amber, red or grey as decoration, brand accents or section grounds.",
+      "Don't set multi-clause sentences in Barlow Condensed or uppercase.",
+      "Don't use the CoinGecko logo, mascot or brand green as identity.",
+      "Don't use the long dash character in any copy."
+    ]
+  }
+}

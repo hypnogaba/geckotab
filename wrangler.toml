@@ -1,0 +1,28 @@
+name = "geckotab"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+assets = { directory = "public", binding = "ASSETS", run_worker_first = ["/api/*", "/tg", "/pay", "/health"] }
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "geckotab"
+database_id = "c76fabfe-8f89-455c-977a-7196a26b2faa"
+migrations_dir = "migrations"
+
+[vars]
+CG_BASE = "https://pro-api.coingecko.com/api/v3"
+CG_DAILY_CAP = "15000"
+SOLANA_RPC = "https://api.mainnet-beta.solana.com"
+USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+PREMIUM_PRICE_USDC = "7"
+PREMIUM_DAYS = "30"
+MERCHANT_WALLET = ""
+PUBLIC_URL = "https://geckotab.hypnogaba.workers.dev"
+BOT_USERNAME = "geckotab_bot"
+
+[observability]
+enabled = true

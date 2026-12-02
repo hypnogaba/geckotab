@@ -1,0 +1,8 @@
+# Copy to .dev.vars (gitignored) for local development.
+CG_API_KEY=your-coingecko-pro-key
+# "log" prints bot messages to the console instead of calling Telegram.
+TG_BOT_TOKEN=log
+TG_WEBHOOK_SECRET=localsecret
+# Any Solana address you control, used as the USDC recipient in local tests.
+MERCHANT_WALLET=
+PUBLIC_URL=http://localhost:8787
