@@ -6,7 +6,7 @@ Live: https://geckotab.hypnogaba.workers.dev · bot @geckotab_bot
 
 1. Done 02.12: Start pressed, owner id set, so the bot sends owner notices (daily API cap, payments).
 2. Bot picture: in @BotFather `/setuserpic`, upload `assets/bot-avatar.png` (the lime gecko eye).
-3. Repo is private. To make it public: `gh repo edit hypnogaba/geckotab --visibility public --accept-visibility-change-consequences`.
+3. Repo is public since 2 Dec.
 
 ## Later (only if a team takes it over)
 
