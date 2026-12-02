@@ -14,4 +14,6 @@ export interface Env {
   TG_BOT_TOKEN?: string;
   TG_WEBHOOK_SECRET?: string;
   OWNER_CHAT_ID?: string;
+  /** Workers Rate Limiting binding (wrangler.toml [[ratelimits]]). Optional so tests and old configs still run. */
+  RL?: RateLimit;
 }

@@ -1,16 +1,27 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:BC;src:url(../public/fonts/barlow-condensed-latin-700-normal.woff2)}@font-face{font-family:B;src:url(../public/fonts/barlow-latin-400-normal.woff2)}
-*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#ffc629;font-family:BC;color:#121314;position:relative;overflow:hidden}
-.brand{position:absolute;left:64px;top:52px;display:flex;align-items:center;gap:16px;font-size:44px}.brand img{width:56px;height:56px}
-h1{position:absolute;left:64px;top:140px;margin:0;font-size:118px;line-height:.9;text-transform:uppercase;letter-spacing:-2px}
-.board{position:absolute;left:64px;right:64px;bottom:56px;background:#141517;border-radius:6px;padding:22px 26px;display:flex;align-items:center;gap:26px;font-size:40px}
-.fl{display:flex;gap:3px}.f{width:38px;height:54px;display:grid;place-items:center;color:#f3efe4;border-radius:3px;background:linear-gradient(#2d3035,#26282c 49%,#0b0b0c 49%,#0b0b0c 51%,#26282c 51%)}
-.g .f{color:#34d07b}.lamp{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff55 0 20%,transparent 21%),#34d07b}
-.sub{position:absolute;right:64px;top:62px;font-family:B;font-size:28px;max-width:420px;text-align:right;line-height:1.3}
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../public/tokens.css"><style>
+@font-face{font-family:"Geist";src:url(../public/fonts/geist-latin-wght-normal.woff2) format("woff2-variations");font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;width:1200px;height:630px;background:var(--color-paper);font-family:"Geist",sans-serif;color:var(--color-ink);position:relative;overflow:hidden;border-top:8px solid var(--color-accent-line)}
+.brand{position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:14px;font-size:34px;font-weight:600;letter-spacing:-.01em}.brand img{width:48px;height:48px}
+h1{position:absolute;left:72px;top:150px;margin:0;font-size:84px;line-height:1;font-weight:600;letter-spacing:-.035em;width:560px}
+.sub{position:absolute;left:72px;bottom:70px;margin:0;font-size:28px;line-height:1.35;color:var(--color-ink-2);width:540px}
+.card{position:absolute;right:64px;top:84px;width:470px;background:var(--color-surface);border:1px solid var(--color-rule);border-radius:22px;padding:28px 30px;font-size:24px;line-height:1.45;box-shadow:var(--shadow-card)}
+.card b{font-weight:600}.big{font-size:46px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px}
+.up{color:var(--color-accent-ink);font-weight:600}.muted{color:var(--color-ink-3);font-size:21px}
+hr{border:0;border-top:1px solid var(--color-rule);margin:14px 0}
 </style></head><body>
 <div class="brand"><img src="../public/logo.svg">GeckoTab</div>
-<p class="sub">Token checks and alerts in Telegram, explained in plain words</p>
-<h1>Check a token<br>before you buy it</h1>
-<div class="board"><div class="fl" id="a"></div><span class="lamp"></span><div class="fl g" id="b"></div></div>
-<script>function put(id,t){var e=document.getElementById(id);for(var c of t){var s=document.createElement('span');s.className='f';s.textContent=c;e.appendChild(s)}}put('a','BONK  SOL');put('b','LOOKS FINE')</script>
+<h1>Your crypto portfolio, in your pocket</h1>
+<p class="sub">Wallets, coins and NFT floors in one Telegram chat. A message when anything moves.</p>
+<div class="card">
+  <div>💼 <b>Your portfolio</b></div>
+  <div class="big">$18,420</div>
+  <div>24h <span class="up">+2.41%</span> · P&amp;L <span class="up">+26.5%</span></div>
+  <hr>
+  <div>👛 Wallets · $9,870</div>
+  <div>✍️ Added by hand · $5,060</div>
+  <div>🖼 NFT · $3,490</div>
+  <hr>
+  <div class="muted">☀️ Daily summary · 📈 Move alerts</div>
+</div>
 </body></html>

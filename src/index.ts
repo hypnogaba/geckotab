@@ -2,10 +2,21 @@ import type { Env } from "./env";
 import { runTick } from "./scheduler";
 import { handleUpdate, type TgUpdate } from "./tg/router";
 import { handleCheck } from "./web/check";
+import { secure } from "./web/headers";
 import { handlePayPage, handlePayStatus } from "./web/pay";
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    return secure(await route(req, env));
+  },
+
+  async scheduled(event: ScheduledController, env: Env): Promise<void> {
+    const r = await runTick(env, event.scheduledTime || Date.now());
+    console.log("tick", JSON.stringify(r));
+  },
+} satisfies ExportedHandler<Env>;
+
+async function route(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     switch (url.pathname) {
       case "/health":
@@ -22,13 +33,7 @@ export default {
         return stats(env);
     }
     return env.ASSETS.fetch(req);
-  },
-
-  async scheduled(event: ScheduledController, env: Env): Promise<void> {
-    const r = await runTick(env, event.scheduledTime || Date.now());
-    console.log("tick", JSON.stringify(r));
-  },
-} satisfies ExportedHandler<Env>;
+}
 
 /**
  * Telegram webhook. Closed (503) without a secret or token; 401 on a wrong secret.

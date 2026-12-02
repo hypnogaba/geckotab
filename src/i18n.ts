@@ -2,11 +2,10 @@
 
 const en = {
   hello:
-    "🦎 <b>GeckoTab</b> watches wallets, coins and fresh tokens for you and explains every alert in plain words.\n\n" +
-    "Just paste anything here:\n" +
-    "• a <b>token</b> address or link → safety check and price alerts\n" +
-    "• a <b>wallet</b> address → every move it makes\n" +
-    "• a ticker like <code>SOL</code> or <code>WIF</code>\n\n" +
+    "🦎 <b>GeckoTab</b> is your crypto portfolio in your pocket.\n\n" +
+    "• 💼 Add your wallets and the coins you hold anywhere: total, 24h, P&L.\n" +
+    "• 🔔 Get a message when your portfolio, a coin or an NFT floor moves, with the reason.\n" +
+    "• 🛡 Paste any token, wallet, link or ticker like <code>SOL</code> to check it.\n\n" +
     "Free: {fw} wallets, {fa} coins, Solana. ★ Premium: more, faster, 8 networks.",
   menu: "What next? Paste an address or pick a button.",
   btn_add: "➕ Add",
@@ -47,10 +46,12 @@ const en = {
   ok_no_freeze: "no freeze",
   ok_top10: "top 10 hold {top10}%",
   not_advice: "Facts, not financial advice.",
+  src_cg: 'Data provided by <a href="https://www.coingecko.com/?utm_source=geckotab&amp;utm_medium=referral">CoinGecko</a>',
+  src_gt: 'On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=geckotab&amp;utm_medium=referral">GeckoTerminal</a>',
   btn_alert: "🔔 Price alert",
   btn_whale: "🐋 Whale trades ★",
   btn_is_wallet: "👛 It's a wallet",
-  btn_watch_wallet: "👁 Watch this wallet",
+  btn_watch_wallet: "👁 Just watch",
   btn_chart: "📈 Chart",
   // rules
   rule_prompt: "When should I ping you about <b>{sym}</b>?",
@@ -77,14 +78,15 @@ const en = {
   premium_only: "★ This is a Premium feature.",
   // list
   list_empty: "Your list is empty. Paste a token or wallet address to start.",
-  list_title: "📋 <b>Your list</b> · {tier}\nWallets {w}/{wmax} · Coins and tokens {a}/{amax}\nTap ✖ to remove.",
+  list_title: "📋 <b>Your list</b> · {tier}\nWallets {w}/{wmax} · Coins and tokens {a}/{amax} · NFT {nf}/{nmax}\n💼 = in your portfolio. Tap ✖ to remove.",
   removed: "Removed.",
   tier_free: "Free",
   tier_premium: "★ Premium until {date}",
   // premium
   premium_pitch:
     "★ <b>GeckoTab Premium</b> · {price} USDC for {days} days\n\n" +
-    "• 50 wallets, 100 coins and tokens\n" +
+    "• 50 wallets, 200 coins and tokens, 20 NFT collections\n" +
+    "• Portfolio balances every 15 min, prices every 5 min\n" +
     "• 8 networks: Solana, Ethereum, Base, BNB, Polygon, Arbitrum, Optimism, Avalanche\n" +
     "• Wallets checked about every 2 min, prices every minute\n" +
     "• Whale trades on your tokens\n" +
@@ -134,13 +136,17 @@ const en = {
   lang_set: "Language: English.",
   help:
     "<b>How to use GeckoTab</b>\n" +
-    "• Paste a token address or link: safety card, then tap 🔔 to get price alerts.\n" +
-    "• Paste a wallet address: tap 👁 and I report every transfer.\n" +
+    "• /portfolio: your total, 24h, P&L, summary and move alerts\n" +
+    "• Paste your wallet address and tap 💼 It's my wallet.\n" +
+    "• <code>/hold BTC 0.5 @ 60000</code>: a coin you hold elsewhere (price is optional)\n" +
+    "• /nft name or link: floor price, alerts, NFTs you hold\n" +
+    "• Paste a token address or link: safety card, then 🔔 for price alerts.\n" +
     "• /list: what you watch, remove items\n" +
     "• /scout: new pool scout (★)\n" +
     "• /premium: plans and payment\n" +
-    "• /pause and /resume: stop and start all alerts\n\n" +
-    "Data: CoinGecko API. Facts, not financial advice.",
+    "• /pause and /resume: stop and start all alerts\n" +
+    "• /forget: delete everything I store about you\n\n" +
+    "Docs: geckotab.hypnogaba.workers.dev/docs. Data: CoinGecko API. Facts, not financial advice.",
   myid: "Your id: <code>{id}</code>",
   oops: "Something went wrong on my side. Try again in a minute.",
   minutes: "{n} min",
@@ -148,17 +154,98 @@ const en = {
   days: "{n} d",
   wallet_card: "👛 <b>Wallet</b> <code>{addr}</code>\nTotal {total}",
   wallet_empty: "👛 <b>Wallet</b> <code>{addr}</code>\nNo token balances found on {net}.",
+  // release 2: portfolio
+  btn_portfolio: "💼 Portfolio",
+  btn_hold: "💼 I hold this",
+  btn_mine: "💼 It's my wallet",
+  btn_add_coin: "➕ Coin I hold",
+  btn_add_nft: "🖼 NFT",
+  btn_add_wallet: "👛 My wallet",
+  btn_pf_alerts: "🔔 Summary and alerts",
+  btn_edit: "✏️ Edit",
+  btn_refresh: "🔄 Refresh",
+  btn_skip: "Skip",
+  btn_floor_alert: "🔔 Floor alert",
+  btn_forget_yes: "Yes, delete everything",
+  btn_min: "Hide below…",
+  pf_title: "💼 <b>Your portfolio</b>",
+  pf_total: "<b>{total}</b> · 24h {chg}",
+  pf_pnl: "P&L {pnl} ({pct}) on coins with a buy price",
+  pf_wallets: "👛 <b>Wallets</b>",
+  pf_manual: "✍️ <b>Added by hand</b>",
+  pf_nft: "🖼 <b>NFT</b>",
+  pf_floor: "floor",
+  pf_more: "…and {n} more",
+  pf_unpriced: "⚪️ No price yet: {list}",
+  pf_pnl_hint: "Add a buy price to see P&L: ✏️ Edit.",
+  pf_empty:
+    "💼 <b>Your portfolio is empty</b>\n\n" +
+    "• 👛 My wallet: paste your address, I count everything in it.\n" +
+    "• ➕ Coin I hold: coins on an exchange or anywhere else, with an optional buy price.\n" +
+    "• 🖼 NFT: collections you hold, valued at the floor.",
+  pf_digest_title: "☀️ <b>Portfolio summary</b>",
+  pf_move_up: "📈 <b>Your portfolio is up {pct}</b> since the last alert",
+  pf_move_down: "📉 <b>Your portfolio is down {pct}</b> since the last alert",
+  pf_up: "📈 Up 24h: {list}",
+  pf_down: "📉 Down 24h: {list}",
+  pf_open: "/portfolio",
+  pf_wallet_note: "Wallet balances update every {snap}.",
+  hold_prompt: "Send the ticker, name or address of a coin you hold.",
+  ask_amount: "How many <b>{sym}</b> do you hold? For example <code>0.5</code>.",
+  ask_avg: "Your average buy price of <b>{sym}</b> in USD? I use it only for P&L. Send a number or tap Skip.",
+  hold_saved: "✅ Saved: {amt} <b>{sym}</b>{avg}.",
+  hold_avg: " bought at {avg}",
+  hold_removed: "Removed <b>{sym}</b> from your portfolio.",
+  hold_usage: "Send it like this: <code>/hold BTC 0.5</code> or <code>/hold BTC 0.5 @ 60000</code>. <code>/hold BTC 0</code> removes it.",
+  hold_pick: "Which one do you hold?",
+  hold_not_token: "That address is not a token I can price. For a wallet, paste it and tap 💼 It's my wallet.",
+  limit_manual: "You have {n} of {max} coins added by hand on Free. ★ Premium gives {pmax}.",
+  limit_nfts: "You have {n} of {max} NFT collections on Free. ★ Premium gives {pmax}.",
+  edit_title: "✏️ <b>Added by hand</b>\nTap ✖ to remove, 💲 to set the buy price.",
+  edit_empty: "Nothing added by hand yet.",
+  wallet_prompt: "Paste your wallet address, then tap 💼 It's my wallet.",
+  wallet_added_mine: "💼 Wallet <code>{addr}</code> on {net} is in your portfolio. Balances update every {snap}, transfers about every {min} min.",
+  min_prompt: "Hide transfers of <code>{addr}</code> below:",
+  min_set: "✅ Transfers below {usd} are hidden for <code>{addr}</code>.",
+  nft_prompt: "Send the NFT collection name or a link (CoinGecko, OpenSea, Magic Eden).",
+  nft_card: "🖼 <b>{name}</b>{sym}\nFloor {floor}{native} · 24h {chg} · 7d {chg7}\nOwners {owners} · Supply {supply}",
+  nft_pick: "Which collection?",
+  nft_not_found: "No NFT collection found for “{q}”. Try the name or a CoinGecko NFT link.",
+  ask_nft_amount: "How many <b>{name}</b> NFTs do you hold?",
+  nft_up: "🖼 <b>{name}</b> floor {chg} · {floor}",
+  nft_down: "🖼 <b>{name}</b> floor {chg} · {floor}",
+  nft_above: "🖼 <b>{name}</b> floor went above {lvl} · now {floor}",
+  nft_below: "🖼 <b>{name}</b> floor went below {lvl} · now {floor}",
+  pfs_title: "🔔 <b>Portfolio alerts</b>\nDaily summary: {digest}\nMove alert: {move}\nTime zone: UTC{tz}",
+  pfs_off: "off",
+  pfs_move: "when the portfolio moves ±{pct}%",
+  pfs_summary: "☀️ Summary at",
+  pfs_moves: "📈 Move alert",
+  btn_tz_minus: "🕐 −1 h",
+  btn_tz_plus: "🕐 +1 h",
+  forget_ask:
+    "This deletes everything I store about you: watches, portfolio, settings and language. Records of paid Premium stay for accounting. Delete?",
+  forget_done: "Done. Everything is deleted. Send /start to begin again.",
+  slow_down: "Too many lookups at once. Try again in a minute.",
+  busy: "I am busy right now. Try again a bit later.",
+  not_checked: "⚪️ Not checked yet",
+  r_honeypot_unknown: "no honeypot check on this network yet",
+  r_t22_delegate: "a permanent delegate can move or burn your tokens",
+  r_t22_hook: "custom code runs on every transfer and can block selling",
+  r_t22_nontransfer: "the token cannot be sent at all",
+  r_t22_frozen: "new holders start frozen",
+  r_t22_paused: "transfers are paused right now",
+  r_t22_fee: "{fee}% of every transfer goes to the creator",
 };
 
 export type Key = keyof typeof en;
 
 const uk: Record<Key, string> = {
   hello:
-    "🦎 <b>GeckoTab</b> стежить за гаманцями, монетами і свіжими токенами та пояснює кожен алерт простими словами.\n\n" +
-    "Просто надішли сюди:\n" +
-    "• адресу чи посилання <b>токена</b> → перевірка безпеки й алерти на ціну\n" +
-    "• адресу <b>гаманця</b> → кожен його рух\n" +
-    "• тікер, наприклад <code>SOL</code> чи <code>WIF</code>\n\n" +
+    "🦎 <b>GeckoTab</b> це твій крипто-портфель у кишені.\n\n" +
+    "• 💼 Додай свої гаманці й монети, які тримаєш будь-де: сума, 24 год, P&L.\n" +
+    "• 🔔 Отримуй повідомлення, коли рухається портфель, монета чи floor NFT, з причиною.\n" +
+    "• 🛡 Надішли будь-який токен, гаманець, посилання чи тікер на кшталт <code>SOL</code>, щоб перевірити.\n\n" +
     "Free: {fw} гаманців, {fa} монет, Solana. ★ Premium: більше, швидше, 8 мереж.",
   menu: "Що далі? Надішли адресу або обери кнопку.",
   btn_add: "➕ Додати",
@@ -198,10 +285,12 @@ const uk: Record<Key, string> = {
   ok_no_freeze: "без freeze",
   ok_top10: "топ-10 тримають {top10}%",
   not_advice: "Це факти, а не фінансова порада.",
+  src_cg: 'Дані надає <a href="https://www.coingecko.com/?utm_source=geckotab&amp;utm_medium=referral">CoinGecko</a>',
+  src_gt: 'Ончейн-дані надає <a href="https://www.geckoterminal.com/?utm_source=geckotab&amp;utm_medium=referral">GeckoTerminal</a>',
   btn_alert: "🔔 Алерт на ціну",
   btn_whale: "🐋 Угоди китів ★",
   btn_is_wallet: "👛 Це гаманець",
-  btn_watch_wallet: "👁 Стежити за гаманцем",
+  btn_watch_wallet: "👁 Лише стежити",
   btn_chart: "📈 Графік",
   rule_prompt: "Коли тобі написати про <b>{sym}</b>?",
   btn_above: "Ціна вище…",
@@ -225,13 +314,14 @@ const uk: Record<Key, string> = {
   safety_limit: "Сьогодні вже {max} безкоштовних перевірок. ★ Premium перевіряє без ліміту.",
   premium_only: "★ Це функція Premium.",
   list_empty: "Список порожній. Надішли адресу токена чи гаманця, щоб почати.",
-  list_title: "📋 <b>Твій список</b> · {tier}\nГаманці {w}/{wmax} · Монети й токени {a}/{amax}\nНатисни ✖, щоб прибрати.",
+  list_title: "📋 <b>Твій список</b> · {tier}\nГаманці {w}/{wmax} · Монети й токени {a}/{amax} · NFT {nf}/{nmax}\n💼 = у портфелі. Натисни ✖, щоб прибрати.",
   removed: "Прибрав.",
   tier_free: "Free",
   tier_premium: "★ Premium до {date}",
   premium_pitch:
     "★ <b>GeckoTab Premium</b> · {price} USDC на {days} днів\n\n" +
-    "• 50 гаманців, 100 монет і токенів\n" +
+    "• 50 гаманців, 200 монет і токенів, 20 NFT колекцій\n" +
+    "• Баланси портфеля кожні 15 хв, ціни кожні 5 хв\n" +
     "• 8 мереж: Solana, Ethereum, Base, BNB, Polygon, Arbitrum, Optimism, Avalanche\n" +
     "• Гаманці перевіряю приблизно раз на 2 хв, ціни щохвилини\n" +
     "• Угоди китів на твоїх токенах\n" +
@@ -278,13 +368,17 @@ const uk: Record<Key, string> = {
   lang_set: "Мова: українська.",
   help:
     "<b>Як користуватися GeckoTab</b>\n" +
+    "• /portfolio: сума, 24 год, P&L, підсумок і сповіщення про рух\n" +
+    "• Надішли адресу свого гаманця і натисни 💼 Це мій гаманець.\n" +
+    "• <code>/hold BTC 0.5 @ 60000</code>: монета, яку тримаєш деінде (ціна за бажанням)\n" +
+    "• /nft назва чи посилання: floor, сповіщення, NFT, які маєш\n" +
     "• Надішли адресу чи посилання токена: картка безпеки, потім 🔔 для алертів на ціну.\n" +
-    "• Надішли адресу гаманця: натисни 👁, і я повідомлятиму про кожен переказ.\n" +
     "• /list: що ти відстежуєш, прибрати зайве\n" +
     "• /scout: сканер нових пулів (★)\n" +
     "• /premium: тарифи й оплата\n" +
-    "• /pause і /resume: зупинити й увімкнути всі алерти\n\n" +
-    "Дані: CoinGecko API. Це факти, а не фінансова порада.",
+    "• /pause і /resume: зупинити й увімкнути всі алерти\n" +
+    "• /forget: видалити все, що я про тебе зберігаю\n\n" +
+    "Доки: geckotab.hypnogaba.workers.dev/docs. Дані: CoinGecko API. Це факти, а не фінансова порада.",
   myid: "Твій id: <code>{id}</code>",
   oops: "Щось пішло не так на моєму боці. Спробуй за хвилину.",
   minutes: "{n} хв",
@@ -292,6 +386,88 @@ const uk: Record<Key, string> = {
   days: "{n} дн",
   wallet_card: "👛 <b>Гаманець</b> <code>{addr}</code>\nУсього {total}",
   wallet_empty: "👛 <b>Гаманець</b> <code>{addr}</code>\nУ мережі {net} балансів токенів не знайшов.",
+  // release 2: portfolio
+  btn_portfolio: "💼 Портфель",
+  btn_hold: "💼 Маю цю монету",
+  btn_mine: "💼 Це мій гаманець",
+  btn_add_coin: "➕ Моя монета",
+  btn_add_nft: "🖼 NFT",
+  btn_add_wallet: "👛 Мій гаманець",
+  btn_pf_alerts: "🔔 Підсумок і сповіщення",
+  btn_edit: "✏️ Змінити",
+  btn_refresh: "🔄 Оновити",
+  btn_skip: "Пропустити",
+  btn_floor_alert: "🔔 Сповіщення на floor",
+  btn_forget_yes: "Так, видалити все",
+  btn_min: "Ховати менше…",
+  pf_title: "💼 <b>Твій портфель</b>",
+  pf_total: "<b>{total}</b> · 24 год {chg}",
+  pf_pnl: "P&L {pnl} ({pct}) по монетах з ціною купівлі",
+  pf_wallets: "👛 <b>Гаманці</b>",
+  pf_manual: "✍️ <b>Додано вручну</b>",
+  pf_nft: "🖼 <b>NFT</b>",
+  pf_floor: "floor",
+  pf_more: "…і ще {n}",
+  pf_unpriced: "⚪️ Ще без ціни: {list}",
+  pf_pnl_hint: "Додай ціну купівлі, щоб бачити P&L: ✏️ Змінити.",
+  pf_empty:
+    "💼 <b>Портфель порожній</b>\n\n" +
+    "• 👛 Мій гаманець: надішли адресу, я порахую все, що в ньому.\n" +
+    "• ➕ Моя монета: монети на біржі чи деінде, ціна купівлі за бажанням.\n" +
+    "• 🖼 NFT: колекції, які маєш, за ціною floor.",
+  pf_digest_title: "☀️ <b>Підсумок портфеля</b>",
+  pf_move_up: "📈 <b>Портфель виріс на {pct}</b> від останнього сповіщення",
+  pf_move_down: "📉 <b>Портфель упав на {pct}</b> від останнього сповіщення",
+  pf_up: "📈 Зросли за 24 год: {list}",
+  pf_down: "📉 Впали за 24 год: {list}",
+  pf_open: "/portfolio",
+  pf_wallet_note: "Баланси гаманців оновлюю кожні {snap}.",
+  hold_prompt: "Надішли тікер, назву або адресу монети, яку маєш.",
+  ask_amount: "Скільки <b>{sym}</b> у тебе? Наприклад <code>0.5</code>.",
+  ask_avg: "Середня ціна купівлі <b>{sym}</b> у доларах? Потрібна лише для P&L. Надішли число або натисни «Пропустити».",
+  hold_saved: "✅ Збережено: {amt} <b>{sym}</b>{avg}.",
+  hold_avg: " за ціною {avg}",
+  hold_removed: "<b>{sym}</b> прибрав з портфеля.",
+  hold_usage: "Пиши так: <code>/hold BTC 0.5</code> або <code>/hold BTC 0.5 @ 60000</code>. <code>/hold BTC 0</code> прибирає монету.",
+  hold_pick: "Яку саме маєш?",
+  hold_not_token: "Ця адреса не токен з ціною. Якщо це гаманець, надішли його і натисни 💼 Це мій гаманець.",
+  limit_manual: "У тебе {n} з {max} монет, доданих вручну, на Free. ★ Premium дає {pmax}.",
+  limit_nfts: "У тебе {n} з {max} NFT колекцій на Free. ★ Premium дає {pmax}.",
+  edit_title: "✏️ <b>Додано вручну</b>\n✖ прибрати, 💲 вказати ціну купівлі.",
+  edit_empty: "Вручну ще нічого не додано.",
+  wallet_prompt: "Надішли адресу свого гаманця, потім натисни 💼 Це мій гаманець.",
+  wallet_added_mine: "💼 Гаманець <code>{addr}</code> у мережі {net} тепер у портфелі. Баланси оновлюю кожні {snap}, перекази приблизно кожні {min} хв.",
+  min_prompt: "Ховати перекази <code>{addr}</code> менші за:",
+  min_set: "✅ Перекази менші за {usd} для <code>{addr}</code> приховано.",
+  nft_prompt: "Надішли назву NFT колекції або посилання (CoinGecko, OpenSea, Magic Eden).",
+  nft_card: "🖼 <b>{name}</b>{sym}\nFloor {floor}{native} · 24 год {chg} · 7 дн {chg7}\nВласників {owners} · Усього {supply}",
+  nft_pick: "Яка колекція?",
+  nft_not_found: "Не знайшов NFT колекцію «{q}». Спробуй назву або посилання CoinGecko NFT.",
+  ask_nft_amount: "Скільки NFT <b>{name}</b> у тебе?",
+  nft_up: "🖼 <b>{name}</b> floor {chg} · {floor}",
+  nft_down: "🖼 <b>{name}</b> floor {chg} · {floor}",
+  nft_above: "🖼 <b>{name}</b> floor піднявся вище {lvl} · зараз {floor}",
+  nft_below: "🖼 <b>{name}</b> floor опустився нижче {lvl} · зараз {floor}",
+  pfs_title: "🔔 <b>Сповіщення портфеля</b>\nЩоденний підсумок: {digest}\nРух портфеля: {move}\nЧасовий пояс: UTC{tz}",
+  pfs_off: "вимкнено",
+  pfs_move: "коли портфель зміниться на ±{pct}%",
+  pfs_summary: "☀️ Підсумок о",
+  pfs_moves: "📈 Рух портфеля",
+  btn_tz_minus: "🕐 −1 год",
+  btn_tz_plus: "🕐 +1 год",
+  forget_ask:
+    "Це видалить усе, що я про тебе зберігаю: стеження, портфель, налаштування і мову. Записи про оплачений Premium лишаються для обліку. Видалити?",
+  forget_done: "Готово, усе видалено. Надішли /start, щоб почати знову.",
+  slow_down: "Забагато запитів за раз. Спробуй за хвилину.",
+  busy: "Я зараз зайнятий. Спробуй трохи пізніше.",
+  not_checked: "⚪️ Ще не перевірено",
+  r_honeypot_unknown: "перевірки на honeypot у цій мережі поки нема",
+  r_t22_delegate: "постійний делегат може переміщати чи спалювати твої токени",
+  r_t22_hook: "на кожен переказ запускається свій код, він може заблокувати продаж",
+  r_t22_nontransfer: "токен узагалі не можна переказати",
+  r_t22_frozen: "нові власники стартують замороженими",
+  r_t22_paused: "перекази зараз на паузі",
+  r_t22_fee: "{fee}% з кожного переказу йде творцю",
 };
 
 export const DICTS: Record<string, Record<Key, string>> = { en, uk };

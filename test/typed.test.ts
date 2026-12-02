@@ -28,3 +28,25 @@ describe("okLine", () => {
     expect(okLine("en", { mint: "yes", freeze: null, top10Pct: null })).toBeNull();
   });
 });
+
+describe("release 2 parsers", () => {
+  it("balances carry amount, price and pool reserve", async () => {
+    const { parseBalances } = await import("../src/cg/api");
+    const j = (await import("./fixtures/balances.json")).default;
+    const b = parseBalances(j).balances[0];
+    expect(b.amount).toBeGreaterThan(0);
+    expect(b.priceUsd).toBeGreaterThan(0);
+    expect(b.reserveUsd).not.toBeNull();
+  });
+  it("nft collection", async () => {
+    const { parseNft } = await import("../src/cg/api");
+    const n = parseNft((await import("./fixtures/nft.json")).default)!;
+    expect(n).toMatchObject({ id: "pudgy-penguins", name: "Pudgy Penguins", platform: "ethereum", nativeSymbol: "ETH", owners: 4998, supply: 8888 });
+    expect(n.floorUsd).toBeGreaterThan(1000);
+    expect(n.change24h).toBeCloseTo(-3.734, 2);
+  });
+  it("nft parser rejects junk", async () => {
+    const { parseNft } = await import("../src/cg/api");
+    expect(parseNft({ error: "not found" })).toBeNull();
+  });
+});

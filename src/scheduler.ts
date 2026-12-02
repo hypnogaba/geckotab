@@ -25,9 +25,10 @@ import type { Env } from "./env";
 import { amount, esc, EXPLORER, gtLink, NETWORK_NAME, pct, short, usd, usdCompact } from "./format";
 import { age, dateStr, t } from "./i18n";
 import { verifyPayment } from "./pay/solanapay";
+import { runNftAlerts, runPortfolioAlerts, runReprice, runSnapshots } from "./alerts/portfolio-run";
 import { isPremium, LIMITS, premiumUntil } from "./plan";
 import { send } from "./tg/api";
-import { shortVerdict } from "./tg/views";
+import { shortVerdict, sourceLine } from "./tg/views";
 
 const MAX_MSGS_PER_USER_PER_TICK = 25;
 const NATIVE_SOL = "11111111111111111111111111111111";
@@ -48,7 +49,7 @@ interface Target {
 
 type WatchRow = Watch & { chat_id: number; lang: string; plan: string; premium_until: number | null; paused: number };
 
-class Tick {
+export class Tick {
   left: number;
   sentPerUser = new Map<number, number>();
   constructor(
@@ -87,9 +88,14 @@ export async function runTick(env: Env, nowMs = Date.now()): Promise<{ budget: n
   }
 
   await safely("prices", () => runPrices(tick, minute));
+  await safely("snapshots", () => runSnapshots(tick));
+  await safely("reprice", () => runReprice(tick));
+  await safely("nft", () => runNftAlerts(tick));
   if (minute % 5 === 0) await safely("scout", () => runScout(tick, minute));
   if (minute % 3 === 0) await safely("whales", () => runWhales(tick));
   await safely("wallets", () => runWallets(tick));
+  // Alerts cost no CoinGecko calls: they read what the steps above stored.
+  await safely("portfolio", () => runPortfolioAlerts(tick));
   return { budget, spent: budget - tick.left };
 }
 
@@ -177,7 +183,7 @@ function priceMessage(lang: string, sym: string, e: PriceEvent, price: number, x
   const link = x.kind === "coin" ? `https://www.coingecko.com/en/coins/${x.target}` : gtLink(x.network, x.target);
   const lines = [head];
   if (why) lines.push(t(lang, "why", { title: esc(why) }));
-  lines.push(`<a href="${link}">${t(lang, "btn_chart").replace(/^\S+ /, "")}</a>`);
+  lines.push(`<a href="${link}">${t(lang, "btn_chart").replace(/^\S+ /, "")}</a> · ${sourceLine(lang, x.kind === "coin" ? "cg" : "gt")}`);
   return lines.join("\n");
 }
 
@@ -203,8 +209,11 @@ async function runWallets(tick: Tick) {
       continue;
     }
     const { fresh, newest } = freshItems(r.transfers, x.last_seen);
-    await env.DB.prepare("UPDATE targets SET last_seen = ?, next_check_at = ? WHERE kind = 'wallet' AND network = ? AND target = ?")
-      .bind(newest, now + every * 60_000, x.network, x.target)
+    // New transfers change what the wallet holds: take a fresh balance snapshot soon.
+    await env.DB.prepare(
+      "UPDATE targets SET last_seen = ?, next_check_at = ?, snap_at = CASE WHEN ? THEN 0 ELSE snap_at END WHERE kind = 'wallet' AND network = ? AND target = ?",
+    )
+      .bind(newest, now + every * 60_000, fresh.length ? 1 : 0, x.network, x.target)
       .run();
     if (!fresh.length) continue;
 
@@ -244,6 +253,9 @@ async function runWallets(tick: Tick) {
       const premium = premiumOf(w, now);
       let n = 0;
       for (const g of groups) {
+        // Per-wallet minimum: skip a transaction when every priced transfer in it is below the user's limit.
+        const min = w.min_usd ?? 1;
+        if (min > 1 && g.every((f) => { const p = priceOf(f); return p !== undefined && p * f.amount < min; })) continue;
         if (!(await markSent(env.DB, w.user_id, `tx:${g[0].txHash}`))) continue;
         if (++n > 10) continue;
         await tick.say(w, walletMessage(w.lang, w.label ?? short(x.target), x.network, g, prices, premium ? safety : new Map()));
@@ -263,8 +275,8 @@ function walletMessage(lang: string, label: string, network: string, group: Tran
     const v = p ? ` (~${usdCompact(p * f.amount)})` : "";
     lines.push(
       f.direction === "out"
-        ? t(lang, "sent", { amt: amount(f.amount), sym: esc(f.symbol), usd: v, to: short(f.to) })
-        : t(lang, "received", { amt: amount(f.amount), sym: esc(f.symbol), usd: v, from: short(f.from) }),
+        ? t(lang, "sent", { amt: amount(f.amount), sym: esc(f.symbol), usd: v, to: esc(short(f.to)) })
+        : t(lang, "received", { amt: amount(f.amount), sym: esc(f.symbol), usd: v, from: esc(short(f.from)) }),
     );
   }
   for (const f of group) {
@@ -274,7 +286,7 @@ function walletMessage(lang: string, label: string, network: string, group: Tran
     safety.delete(f.token);
   }
   const ex = EXPLORER[network];
-  if (ex) lines.push(`<a href="${ex.tx}${group[0].txHash}">${t(lang, "tx")}</a>`);
+  lines.push((ex ? `<a href="${ex.tx}${esc(group[0].txHash)}">${t(lang, "tx")}</a> · ` : "") + sourceLine(lang, "gt"));
   return lines.join("\n");
 }
 
@@ -309,8 +321,8 @@ async function runWhales(tick: Tick) {
       for (const tr of fresh.filter((f) => f.volumeUsd >= min).slice(-5)) {
         if (!(await markSent(env.DB, w.user_id, `wt:${tr.id}`))) continue;
         const ex = EXPLORER[x.network];
-        const who = ex ? `<a href="${ex.addr}${tr.trader}">${short(tr.trader)}</a>` : short(tr.trader);
-        const link = ex ? `\n<a href="${ex.tx}${tr.txHash}">${t(w.lang, "tx")}</a>` : "";
+        const who = ex ? `<a href="${ex.addr}${esc(tr.trader)}">${esc(short(tr.trader))}</a>` : esc(short(tr.trader));
+        const link = "\n" + (ex ? `<a href="${ex.tx}${esc(tr.txHash)}">${t(w.lang, "tx")}</a> · ` : "") + sourceLine(w.lang, "gt");
         await tick.say(
           w,
           t(w.lang, tr.kind === "buy" ? "whale_buy" : "whale_sell", {
@@ -368,10 +380,10 @@ async function runScout(tick: Tick, minute: number) {
           continue;
         }
       }
-      for (const u of fresh) await tick.say(u, scoutMessage(u.lang, pool, ""));
+      for (const u of fresh) await tick.say(u, scoutMessage(u.lang, pool, t(u.lang, "not_checked")));
       if (needSample) {
         await kvSet(env.DB, sampleKey, "1");
-        await kvSet(env.DB, "scout:last", scoutMessage("en", pool, verdictLine.trim()));
+        await kvSet(env.DB, "scout:last", scoutMessage("en", pool, verdictLine.trim() || t("en", "not_checked")));
       }
     }
   }
@@ -382,8 +394,8 @@ function scoutMessage(lang: string, pool: { name: string; liquidityUsd: number |
     t(lang, "scout_alert", { tag: t(lang, "premium_tag"), name: esc(pool.name), liq: usdCompact(pool.liquidityUsd), age: age(lang, pool.createdAt) }),
   ];
   if (verdictLine) lines.push(verdictLine);
-  if (pool.baseTokenAddress) lines.push(`<code>${pool.baseTokenAddress}</code>`);
-  lines.push(`<a href="${gtLink("solana", pool.address, "pools")}">GeckoTerminal</a>`);
+  if (pool.baseTokenAddress) lines.push(`<code>${esc(pool.baseTokenAddress)}</code>`);
+  lines.push(`<a href="${esc(gtLink("solana", pool.address, "pools"))}">${t(lang, "btn_chart").replace(/^\S+ /, "")}</a> · ${sourceLine(lang, "gt")}`);
   return lines.join("\n");
 }
 
@@ -402,10 +414,16 @@ export async function checkPayment(env: Env, reference: string): Promise<boolean
   if (!env.MERCHANT_WALLET) return false;
   const sig = await verifyPayment(env.SOLANA_RPC, { reference, recipient: env.MERCHANT_WALLET, mint: env.USDC_MINT, amount: p.amount });
   if (!sig) return false;
-  const claimed = await env.DB.prepare("UPDATE payments SET status = 'paid', signature = ?, paid_at = ? WHERE reference = ? AND status != 'paid'")
-    .bind(sig, Date.now(), reference)
-    .run()
-    .catch(() => null); // UNIQUE(signature): the same transaction cannot pay twice
+  let claimed: D1Result | null;
+  try {
+    claimed = await env.DB.prepare("UPDATE payments SET status = 'paid', signature = ?, paid_at = ? WHERE reference = ? AND status != 'paid'")
+      .bind(sig, Date.now(), reference)
+      .run();
+  } catch (e) {
+    // UNIQUE(signature): the same transaction cannot pay twice. Any other error is retried on the next tick.
+    if (!/UNIQUE/i.test(String(e))) throw e;
+    claimed = null;
+  }
   if (!claimed) {
     // That signature already paid another reference: close this one so it is not re-checked every minute.
     await env.DB.prepare("UPDATE payments SET status = 'expired' WHERE reference = ? AND status = 'pending'").bind(reference).run();
@@ -447,6 +465,15 @@ async function housekeeping(env: Env) {
     env.DB.prepare("DELETE FROM sent WHERE sent_at < ?").bind(weekAgo),
     env.DB.prepare("UPDATE payments SET status = 'expired' WHERE status = 'pending' AND created_at < ?").bind(Date.now() - 86_400_000),
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'scout:seen:%'"),
+    // Symbol cache: keep only what a watch, a target or a holding still uses.
+    env.DB.prepare(
+      `DELETE FROM kv WHERE k LIKE 'sym:%' AND NOT EXISTS (SELECT 1 FROM targets t WHERE 'sym:' || t.network || ':' || t.target = kv.k)
+         AND NOT EXISTS (SELECT 1 FROM manual_holdings m WHERE 'sym:' || m.network || ':' || m.asset = kv.k)`,
+    ),
+    env.DB.prepare("DELETE FROM api_usage WHERE (day LIKE 'web:%' AND day < ?) OR (day LIKE 'bot:%' AND day < ?)").bind(
+      `web:${new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10)}`,
+      `bot:${new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10)}`,
+    ),
   ]);
   await refreshPriorities(env.DB); // expired premium loses the fast lane
 }

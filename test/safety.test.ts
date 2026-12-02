@@ -26,3 +26,14 @@ describe("verdict", () => {
 
   it("zero liquidity is measured, so it counts", () => expect(verdict({ liquidityUsd: 0, mint: "no" }).level).toBe("danger"));
 });
+
+describe("verdict: release 2 rules", () => {
+  const base = { gtScore: 70, mint: "no", freeze: "no", top10Pct: 20, liquidityUsd: 100_000, poolAgeHours: 500 };
+  it("unknown honeypot on EVM is caution", () =>
+    expect(verdict({ ...base, mint: null, freeze: null, honeypot: "unknown", network: "base" })).toEqual({ level: "caution", reasons: ["honeypot_unknown"] }));
+  it("unknown honeypot on Solana stays ok", () => expect(verdict({ ...base, honeypot: "unknown", network: "solana" }).level).toBe("ok"));
+  it("permanent delegate is danger", () =>
+    expect(verdict({ ...base, network: "solana", token2022: [{ kind: "delegate" }] })).toEqual({ level: "danger", reasons: ["t22_delegate"] }));
+  it("transfer fee is caution with the percent", () =>
+    expect(verdict({ ...base, network: "solana", token2022: [{ kind: "fee", pct: 2.5 }] })).toEqual({ level: "caution", reasons: ["t22_fee"], feePct: 2.5 }));
+});

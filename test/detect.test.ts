@@ -50,3 +50,18 @@ describe("pickCoin", () => {
     expect(pickCoin("zz", [])).toBeNull();
   });
 });
+
+describe("detect: hostile and NFT links", () => {
+  it("coin id with an encoded slash is not a coin", () =>
+    expect(detect("https://www.coingecko.com/en/coins/x%2F..%2F..%2Fkey").type).toBe("query"));
+  it("unknown network in a GeckoTerminal link is not a token", () =>
+    expect(detect(`https://www.geckoterminal.com/evil/tokens/${BONK}`).type).not.toBe("gt_token"));
+  it("bad address in a GeckoTerminal link is not a token", () =>
+    expect(detect("https://www.geckoterminal.com/solana/tokens/..%2Fcoins").type).toBe("query"));
+  it("coingecko nft link", () =>
+    expect(detect("https://www.coingecko.com/en/nft/pudgy-penguins")).toEqual({ type: "nft", id: "pudgy-penguins", text: "pudgy penguins" }));
+  it("opensea collection link", () =>
+    expect(detect("https://opensea.io/collection/pudgypenguins")).toEqual({ type: "nft", id: null, text: "pudgypenguins" }));
+  it("magic eden link", () =>
+    expect(detect("https://magiceden.io/marketplace/mad_lads")).toEqual({ type: "nft", id: null, text: "mad lads" }));
+});

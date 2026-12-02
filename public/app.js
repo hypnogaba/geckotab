@@ -12,7 +12,8 @@
   var NET_NAME = { solana: "Solana", eth: "Ethereum", base: "Base", bsc: "BNB Chain", polygon_pos: "Polygon", arbitrum: "Arbitrum", optimism: "Optimism", avax: "Avalanche" };
   var ICON = { ok: "🟢", caution: "🟡", danger: "🔴", unknown: "⚪️" };
   var ERRORS = {
-    need_address: "Type a token name or ticker, or paste an address or link. Wallets work inside the bot.",
+    need_address: "Type a token name or ticker, or paste an address or link. Wallets and NFTs work inside the bot.",
+    premium_network: "Ethereum, Base and other EVM tokens are checked inside the bot with Premium. Here: Solana tokens and listed coins.",
     not_found: "I could not find anything by that name. Try the token address or a CoinGecko link.",
     not_token: "No token found at that address. If it is a wallet, paste it into the bot to watch it.",
     slow_down: "That is a lot of checks in one minute. Wait a moment and try again.",
@@ -32,7 +33,7 @@
   }
   function usdCompact(n) {
     if (n == null || !isFinite(n)) return "n/a";
-    var units = [[1e9, "B"], [1e6, "M"], [1e3, "K"]];
+    var units = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
     for (var i = 0; i < units.length; i++) if (Math.abs(n) >= units[i][0]) return "$" + (n / units[i][0]).toFixed(1) + units[i][1];
     return "$" + Math.round(n);
   }
@@ -176,6 +177,13 @@
     document.querySelectorAll("[data-tg-start]").forEach(function (a) { a.href = "https://t.me/" + BOT + "?start=t_" + a.dataset.tgStart; });
   }).catch(function () {});
 
-  // ---------- First visit: one real check right away ----------
-  check("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", { quiet: true });
+  // ---------- One real check when the widget scrolls into view (saves the shared data budget) ----------
+  var box = document.getElementById("check");
+  var first = function () { check("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", { quiet: true }); };
+  if (box && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); first(); }
+    }, { rootMargin: "200px" });
+    io.observe(box);
+  } else first();
 })();

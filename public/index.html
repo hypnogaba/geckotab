@@ -3,49 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GeckoTab · token checks and alerts in Telegram</title>
-<meta name="description" content="Paste any token, wallet or link into Telegram and GeckoTab tells you in plain words what the numbers mean, then watches them for you. Solana first, free to start.">
+<title>GeckoTab · your crypto portfolio in your pocket</title>
+<meta name="description" content="A Telegram bot for your crypto portfolio. Add your wallets and the coins you hold anywhere, see the total, 24h and P&L, and get a message when your portfolio, a coin or an NFT floor moves, with the reason.">
 <meta name="theme-color" content="#f7f5f2">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/styles.css">
-<meta property="og:title" content="GeckoTab · check a token before you buy it">
-<meta property="og:description" content="A Telegram bot that watches wallets, coins and tokens and explains every alert in plain words.">
+<meta property="og:title" content="GeckoTab · your crypto portfolio in your pocket">
+<meta property="og:description" content="Wallets, coins and NFT floors in one Telegram chat. A message when anything moves, with the reason.">
 <meta property="og:image" content="https://geckotab.hypnogaba.workers.dev/og.png">
 <meta property="og:url" content="https://geckotab.hypnogaba.workers.dev/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<a class="skip" href="#check">Skip to the live check</a>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="/" aria-label="GeckoTab home"><img src="/logo.svg" alt="" width="28" height="28"><span>GeckoTab</span></a>
     <nav class="top-nav" aria-label="Main">
       <a class="link hide-sm" href="#features">Features</a>
-      <a class="link hide-sm" href="#cost">Pricing</a>
+      <a class="link hide-sm" href="#questions">Questions</a>
+      <a class="link hide-sm" href="/docs">Docs</a>
       <a class="btn btn-ink btn-sm" data-tg href="https://t.me/geckotab_bot"><span class="hide-xs">Open in&nbsp;</span>Telegram</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
-  <!-- Hero: copy on the left, a live chat with the bot on the right -->
+  <!-- Hero: the promise on the left, a portfolio card from the bot on the right -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap split">
       <div class="split-copy hero-copy">
-        <h1 id="hero-title">Check a token before you buy it</h1>
-        <p class="lede">GeckoTab is a Telegram bot. Paste a token, a wallet or a link, and it tells you in plain words what the numbers mean. Then it watches them for you.</p>
+        <h1 id="hero-title">Your crypto portfolio, in your pocket</h1>
+        <p class="lede">GeckoTab is a Telegram bot. Add your wallets and the coins you hold anywhere. It shows the total, 24h and P&amp;L, and sends you a message when your portfolio, a coin or an NFT floor moves, with the reason.</p>
         <div class="actions">
           <a class="btn btn-ink" data-tg href="https://t.me/geckotab_bot">Open in Telegram</a>
-          <a class="link" href="#cost">Free to start</a>
+          <a class="link" href="/docs">How it works</a>
         </div>
         <ul class="facts-line" aria-label="At a glance">
-          <li>Solana first, 7 EVM networks in Premium</li>
-          <li>English and Ukrainian</li>
+          <li>Wallets, exchange coins and NFTs in one total</li>
           <li>No wallet connect, no keys</li>
+          <li>Free to start</li>
+        </ul>
+      </div>
+
+      <figure class="chat chat-sample">
+        <div class="chat-head">
+          <img src="/logo.svg" alt="" width="36" height="36">
+          <div>
+            <p class="chat-name">GeckoTab</p>
+            <p class="chat-sub">Sample portfolio</p>
+          </div>
+        </div>
+        <ol class="chat-log">
+          <li class="msg msg-user"><div class="bubble">💼 Portfolio</div></li>
+          <li class="msg msg-bot"><div class="bubble">💼 <b>Your portfolio</b><br><b>$18,420</b> · 24h +2.41%<br>P&amp;L +$1,060 (+26.5%) on coins with a buy price<br><br>👛 <b>Wallets</b> · $9,870<br>• SOL 41.2 · $6,180 (+3.10%)<br>• JUP 5,200 · $3,690 (+1.42%)<br><br>✍️ <b>Added by hand</b> · $5,060<br>• BTC 0.08 · $5,060 (−0.62%) · P&amp;L +26.5%<br><br>🖼 <b>NFT</b> · $3,490<br>• Pudgy Penguins ×1 · floor $3,490 (−3.70%)</div>
+            <div class="keys" aria-hidden="true"><span>➕ Coin I hold</span><span>🖼 NFT</span></div>
+            <div class="keys" aria-hidden="true"><span>👛 My wallet</span><span>🔔 Summary and alerts</span></div>
+          </li>
+        </ol>
+        <figcaption>Example message. Holdings and numbers are made up to show the format.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Features: text and a sample chat, alternating sides -->
+  <section class="feature" id="features" aria-labelledby="f-pf">
+    <div class="wrap split split-flip">
+      <div class="split-copy">
+        <h2 id="f-pf">One total for everything you hold</h2>
+        <p>Paste your wallet address and tap “It's my wallet”: GeckoTab counts every token in it. Coins on an exchange or anywhere else you add by hand, with a buy price if you want P&amp;L. NFT collections count at the floor price.</p>
+        <ul class="plain">
+          <li>Solana wallets in Free, 7 EVM networks in Premium</li>
+          <li>P&amp;L only where you gave a buy price, never guessed</li>
+          <li>Dust and spam tokens are left out of the total</li>
+        </ul>
+      </div>
+      <figure class="chat chat-sample">
+        <ol class="chat-log">
+          <li class="msg msg-user"><div class="bubble"><code>/hold BTC 0.08 @ 50000</code></div></li>
+          <li class="msg msg-bot"><div class="bubble">✅ Saved: 0.08 <b>BTC</b> bought at $50,000.</div></li>
+          <li class="msg msg-user"><div class="bubble"><code>7xKX…sAsU</code></div></li>
+          <li class="msg msg-bot"><div class="bubble">💼 Wallet <code>7xKX…sAsU</code> on Solana is in your portfolio. Balances update every 3 h, transfers about every 15 min.</div></li>
+        </ol>
+        <figcaption>Example messages. The wallet and numbers are made up.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="feature" aria-labelledby="f-alerts">
+    <div class="wrap split">
+      <div class="split-copy">
+        <h2 id="f-alerts">A message when it moves</h2>
+        <p>A short summary every morning at the hour you pick. A message when the whole portfolio moves 3, 5 or 10 percent. Deposits and withdrawals do not count as a move, only prices do.</p>
+        <ul class="plain">
+          <li>Price alerts on any coin or token: ±5, 10, 20% or a level</li>
+          <li>When a listed coin moves, the alert carries the news line behind it</li>
+        </ul>
+      </div>
+      <figure class="chat chat-sample">
+        <ol class="chat-log">
+          <li class="msg msg-bot"><div class="bubble">☀️ <b>Portfolio summary</b><br><b>$18,420</b> · 24h +2.41%<br>📈 Up 24h: SOL +3.10%, JUP +1.42%<br>📉 Down 24h: BTC −0.62%</div></li>
+          <li class="msg msg-bot"><div class="bubble">📉 <b>Your portfolio is down 5.20%</b> since the last alert<br><b>$17,460</b> · 24h −4.90%</div></li>
+          <li class="msg msg-bot"><div class="bubble">🚀 <b>LUMA</b> +10.4% · $1.27<br>💡 The news headline behind the move</div></li>
+        </ol>
+        <figcaption>Example messages. Tokens and numbers are made up.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="feature" aria-labelledby="f-nft">
+    <div class="wrap split split-flip">
+      <div class="split-copy">
+        <h2 id="f-nft">NFT floors, without opening a marketplace</h2>
+        <p>Send a collection name or a link from CoinGecko, OpenSea or Magic Eden. You get the floor in dollars and in the native coin, its 24h and 7d change and the number of owners. Set a floor alert, or tell the bot how many you hold.</p>
+        <ul class="plain">
+          <li>3 collections in Free, 20 in Premium</li>
+          <li>Floor alerts on a percent move or a price level</li>
+        </ul>
+      </div>
+      <figure class="chat chat-sample">
+        <ol class="chat-log">
+          <li class="msg msg-user"><div class="bubble">/nft pudgy penguins</div></li>
+          <li class="msg msg-bot"><div class="bubble">🖼 <b>Pudgy Penguins</b> (PPG)<br>Floor $3,490 (2.07 ETH) · 24h −3.70% · 7d −2.29%<br>Owners 4,998 · Supply 8,888</div>
+            <div class="keys" aria-hidden="true"><span>🔔 Floor alert</span><span>💼 I hold this</span></div>
+          </li>
+          <li class="msg msg-bot"><div class="bubble">🖼 <b>Pudgy Penguins</b> floor went below $3,400 · now $3,380</div></li>
+        </ol>
+        <figcaption>Example messages. The alert level is made up.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="feature" aria-labelledby="f-wallet">
+    <div class="wrap split">
+      <div class="split-copy">
+        <h2 id="f-wallet">Every move of a wallet, in one message</h2>
+        <p>Watch your own wallets or anyone's. Each transaction arrives as one message with the amounts in dollars. Hide small transfers below $100, $1K or $10K.</p>
+        <ul class="plain">
+          <li>5 wallets in Free, 50 in Premium</li>
+          <li>New tokens that land in a watched wallet get a safety line <span class="tag">Premium</span></li>
+        </ul>
+      </div>
+      <figure class="chat chat-sample">
+        <ol class="chat-log">
+          <li class="msg msg-bot"><div class="bubble">👛 <b>Fund 1</b> · Solana<br>Received 2,400,000 USDC (~$2.4M) from 9xQe…TxsA<br>Received 1,000,000 MOONX from 3kPf…aE2m<br>🛡 New token MOONX: 🔴 the creator can still print more tokens</div></li>
+        </ol>
+        <figcaption>Example message. Wallets and amounts are made up.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Live check: the one real widget on the page -->
+  <section class="feature" id="check-section" aria-labelledby="f-check">
+    <div class="wrap split split-flip">
+      <div class="split-copy">
+        <h2 id="f-check">Check any token before you buy it</h2>
+        <p>Every token card ends with a verdict in plain words, built only from facts you can check: who can still print or freeze the token, Token-2022 tricks like a permanent delegate or a transfer fee, how much the top 10 wallets hold, how much money sits in the pool and how old it is.</p>
+        <ul class="plain">
+          <li>Unknown is never shown as safe</li>
+          <li>Try it here with live data: Solana tokens and listed coins</li>
         </ul>
       </div>
 
@@ -58,67 +178,22 @@
           </div>
         </div>
         <ol class="chat-log" id="log" aria-live="polite" aria-label="Chat with GeckoTab">
-          <li class="msg msg-bot"><div class="bubble">Type a token name or ticker, or paste an address or link. I will check it and show you what the numbers mean.</div></li>
+          <li class="msg msg-bot"><div class="bubble">Type a token name or ticker, or paste a Solana address or link. I will check it and show you what the numbers mean.</div></li>
         </ol>
         <div class="tries">
           <span>Try</span>
           <button type="button" data-q="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
           <button type="button" data-q="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">WIF</button>
           <button type="button" data-q="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
-          <button type="button" data-q="0x6982508145454ce325ddbe47a25d4ec3d2311933">PEPE</button>
+          <button type="button" data-q="BTC">BTC</button>
         </div>
         <form class="composer" id="check-form" autocomplete="off">
           <label class="visually-hidden" for="q">Token name, ticker, address or link</label>
           <input id="q" name="q" type="text" inputmode="text" spellcheck="false" placeholder="Name, ticker, address or link" maxlength="200" required>
           <button class="btn btn-ink" type="submit" id="go">Check</button>
         </form>
+        <p class="chat-src">Data provided by <a class="link" href="https://www.coingecko.com/?utm_source=geckotab&amp;utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · On-chain data provided by <a class="link" href="https://www.geckoterminal.com/?utm_source=geckotab&amp;utm_medium=referral" target="_blank" rel="noopener">GeckoTerminal</a></p>
       </div>
-    </div>
-  </section>
-
-  <!-- Features: text and a sample chat, alternating sides -->
-  <section class="feature" id="features" aria-labelledby="f-price">
-    <div class="wrap split">
-      <div class="split-copy">
-        <h2 id="f-price">Price alerts that say why</h2>
-        <p>Tap the bell on any card and pick a move of 5, 10 or 20 percent, or a price level. When a listed coin moves, the alert carries the news line that CoinGecko links to the move, if there is one.</p>
-        <ul class="plain">
-          <li>Coins, Solana tokens and, in Premium, 7 EVM networks</li>
-          <li>Free checks prices every 5 minutes, Premium every minute</li>
-        </ul>
-      </div>
-      <figure class="chat chat-sample">
-        <ol class="chat-log">
-          <li class="msg msg-bot"><div class="bubble">When should I ping you about <b>LUMA</b>?</div>
-            <div class="keys" aria-hidden="true"><span>±5%</span><span class="is-picked">±10%</span><span>±20%</span></div>
-            <div class="keys" aria-hidden="true"><span>Price above…</span><span>Price below…</span></div>
-          </li>
-          <li class="msg msg-bot"><div class="bubble">✅ Watching <b>LUMA</b>: every ±10% move. Now $1.15.</div></li>
-          <li class="msg msg-bot"><div class="bubble">🚀 <b>LUMA</b> +10.4% · $1.27<br>💡 The news headline behind the move</div></li>
-        </ol>
-        <figcaption>Example messages. The token and numbers are made up to show the format.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="feature" aria-labelledby="f-wallet">
-    <div class="wrap split split-flip">
-      <div class="split-copy">
-        <h2 id="f-wallet">Every move of a wallet, in one message</h2>
-        <p>Paste a wallet address and give it a name. Each transaction arrives as one message with the amounts in dollars. Dust and spam tokens are filtered out.</p>
-        <ul class="plain">
-          <li>5 wallets in Free, 50 in Premium</li>
-          <li>New tokens that land in a watched wallet get a safety line <span class="tag">Premium</span></li>
-        </ul>
-      </div>
-      <figure class="chat chat-sample">
-        <ol class="chat-log">
-          <li class="msg msg-user"><div class="bubble"><code>5Q54…e4j1</code></div></li>
-          <li class="msg msg-bot"><div class="bubble">✅ Watching wallet <code>5Q54…e4j1</code> on Solana. I check it about every 15 min.</div></li>
-          <li class="msg msg-bot"><div class="bubble">👛 <b>Fund 1</b> · Solana<br>Received 2,400,000 USDC (~$2.4M) from 9xQe…TxsA<br>Received 1,000,000 MOONX from 3kPf…aE2m<br>🛡 New token MOONX: 🔴 the creator can still print more tokens</div></li>
-        </ol>
-        <figcaption>Example messages. Wallets and amounts are made up.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -126,7 +201,7 @@
     <div class="wrap split">
       <div class="split-copy">
         <h2 id="f-premium">Whale trades and fresh pools</h2>
-        <p>Premium watches the trades on your tokens and pings you about the big ones, above a size you pick. The pool scout sends new Solana pools that pass your filter.</p>
+        <p>Premium watches the trades on your tokens and pings you about the big ones, above a size you pick. The pool scout sends new Solana pools that pass your filter, each with a safety line.</p>
         <ul class="plain">
           <li><b>Careful:</b> liquidity from $50K, top 10 hold at most 30%, no honeypot</li>
           <li><b>Balanced:</b> liquidity from $20K, top 10 hold at most 50%</li>
@@ -136,38 +211,10 @@
       <figure class="chat chat-sample">
         <ol class="chat-log">
           <li class="msg msg-bot"><div class="bubble">🐋 ★ Premium · <b>LUMA</b> buy $48.2K by 7xKX…sAsU</div></li>
-          <li class="msg msg-bot"><div class="bubble">🔭 ★ Premium · New pool <b>CATNIP / SOL</b><br>Liquidity $62K · 2 h old</div></li>
+          <li class="msg msg-bot"><div class="bubble">🔭 ★ Premium · New pool <b>CATNIP / SOL</b><br>Liquidity $62K · 2 h old<br>🟡 the pool is less than a day old</div></li>
         </ol>
         <figcaption>Example messages. Tokens and amounts are made up.</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="qa" id="cost" aria-labelledby="q-cost">
-    <div class="wrap qa-grid">
-      <h2 id="q-cost">What does it cost?</h2>
-      <div class="answer">
-        <p>Nothing to start. Free covers the basics for good, safety checks included. Premium is about speed and reach, for 7 USDC per 30 days.</p>
-        <table class="plans">
-          <thead>
-            <tr>
-              <th scope="col"><span class="visually-hidden">Feature</span></th>
-              <th scope="col">Free</th>
-              <th scope="col">Premium</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Wallets</th><td>5</td><td>50</td></tr>
-            <tr><th scope="row">Coins and tokens</th><td>10</td><td>100</td></tr>
-            <tr><th scope="row">Networks</th><td>Solana and listed coins</td><td>Solana plus 7 EVM networks</td></tr>
-            <tr><th scope="row">Price checks</th><td>Every 5 min</td><td>Every minute</td></tr>
-            <tr><th scope="row">Wallet checks</th><td>About every 15 min</td><td>About every 2 min</td></tr>
-            <tr><th scope="row">Token checks</th><td>5 a day</td><td>Unlimited</td></tr>
-            <tr><th scope="row">Whale trades and pool scout</th><td>No</td><td>Yes</td></tr>
-          </tbody>
-        </table>
-        <p class="small"><strong>Payments open soon.</strong> Premium will be paid in USDC on Solana: scan a QR code or open the link in your wallet. No account, no card, nothing renews on its own.</p>
-      </div>
     </div>
   </section>
 
@@ -176,24 +223,36 @@
       <h2 id="q-more">Questions</h2>
       <div class="answer more">
         <details>
-          <summary>Is this financial advice?</summary>
-          <p>No. GeckoTab shows facts you can check yourself: who can still print or freeze a token, how much the top 10 wallets hold, how much money sits in the pool and how old it is. A clean check does not mean a token will go up.</p>
+          <summary>Is it free?</summary>
+          <p>Yes, to start and for good: a real portfolio, daily summary, move alerts and safety checks. Premium adds more wallets, faster updates, EVM networks, whale trades and the pool scout. Limits and prices are in the <a class="link" href="/docs#limits">docs</a>.</p>
         </details>
         <details>
-          <summary>What does "not enough data" mean?</summary>
-          <p>The token is too new or too small for the checks to say anything. Unknown is never shown as safe.</p>
+          <summary>Does it need my wallet, keys or exchange login?</summary>
+          <p>No. It reads public addresses only and never asks you to connect a wallet or sign anything. Coins on an exchange you type in by hand.</p>
+        </details>
+        <details>
+          <summary>How is P&amp;L counted?</summary>
+          <p>Only for coins where you gave an average buy price: today's value minus what you paid. Wallet balances show value and 24h change, because the chain does not tell us what you paid.</p>
+        </details>
+        <details>
+          <summary>Why did a deposit not trigger a move alert?</summary>
+          <p>The move alert follows prices only. When what you hold changes, the bot takes the new total as the starting point, so a deposit or a sale never looks like a market move.</p>
+        </details>
+        <details>
+          <summary>Is this financial advice?</summary>
+          <p>No. GeckoTab shows facts you can check yourself. A clean safety check does not mean a token will go up.</p>
         </details>
         <details>
           <summary>Where does the data come from?</summary>
-          <p>From the CoinGecko API, including its onchain data for pools, holders and wallet transfers. GeckoTab is an independent project and is not affiliated with CoinGecko.</p>
+          <p>From the CoinGecko API: prices, onchain pools, holders, wallet balances and transfers, NFT floors. Token-2022 settings are read from the Solana chain. GeckoTab is an independent project and is not affiliated with CoinGecko.</p>
         </details>
         <details>
-          <summary>Does it need my wallet or keys?</summary>
-          <p>No. It reads public addresses only. It never asks you to connect a wallet or sign anything.</p>
+          <summary>Can I delete my data?</summary>
+          <p>Yes. Send /forget to the bot and confirm: your watches, portfolio and settings are deleted at once.</p>
         </details>
         <details>
           <summary>What is not built yet?</summary>
-          <p>Alerts in seconds instead of minutes, a weekly profit and loss digest, group chats, and token unlock, gas and perps alerts.</p>
+          <p>Importing a portfolio from a CSV file, group chats and channels, buy and sell labels on wallet swaps, token unlock alerts, and alerts in seconds instead of minutes.</p>
         </details>
       </div>
     </div>
@@ -201,7 +260,7 @@
 
   <section class="close" aria-labelledby="close-title">
     <div class="wrap close-row">
-      <h2 id="close-title">Check your next token first.</h2>
+      <h2 id="close-title">Your whole portfolio, one tap away.</h2>
       <a class="btn btn-lime" data-tg href="https://t.me/geckotab_bot">Open GeckoTab in Telegram</a>
     </div>
   </section>
@@ -209,8 +268,8 @@
 
 <footer class="foot">
   <div class="wrap foot-row">
-    <p>Data: CoinGecko API. Not affiliated with CoinGecko. Facts, not financial advice.</p>
-    <a class="link" href="https://github.com/hypnogaba/geckotab">Source on GitHub</a>
+    <p>Data provided by <a class="link" href="https://www.coingecko.com/en/api?utm_source=geckotab&amp;utm_medium=referral">CoinGecko API</a>. Not affiliated with CoinGecko. Facts, not financial advice.</p>
+    <p><a class="link" href="/docs">Docs</a> · <a class="link" href="https://github.com/hypnogaba/geckotab">Source on GitHub</a></p>
   </div>
 </footer>
 

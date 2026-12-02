@@ -1,17 +1,14 @@
 /** Public token check for the landing page widget. Cached and rate limited per IP. */
-import { coinInfo, findTokenNetwork, search, tokenInfo, tokenPools, topPool } from "../cg/api";
+import { coinInfo, search, tokenInfo, tokenPools, topPool } from "../cg/api";
 import { detect, pickCoin } from "../detect";
 import type { Env } from "../env";
 import { okLine, t, type Key } from "../i18n";
-import { usedToday } from "../cg/budget";
-import { EVM_NETWORKS } from "../plan";
+import { takeShared } from "../limits";
 import { verdict } from "../safety";
+import { mintRisks } from "../token2022";
 
 const cache = new Map<string, { at: number; body: string }>();
-const hits = new Map<string, { minute: number; n: number }>();
 const CACHE_MS = 5 * 60_000;
-const PER_IP_PER_MIN = 10;
-const WEB_SHARE = 0.3;
 
 function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
   return new Response(typeof body === "string" ? body : JSON.stringify(body), {
@@ -29,8 +26,12 @@ export async function handleCheck(req: Request, env: Env): Promise<Response> {
   const d = detect(q);
   let key: string;
   if (d.type === "solana") key = `t:solana:${d.address}`;
-  else if (d.type === "gt_token") key = `t:${d.network}:${d.address}`;
-  else if (d.type === "evm") key = `t:evm:${d.address}`;
+  else if (d.type === "gt_token") {
+    // The website checks Solana tokens and listed coins; EVM networks are a Premium feature of the bot.
+    if (d.network !== "solana") return json({ error: "premium_network" }, 400);
+    key = `t:solana:${d.address}`;
+  }
+  else if (d.type === "evm" || d.type === "gt_pool") return json({ error: "premium_network" }, 400);
   else if (d.type === "cg_coin") key = `c:${d.id}`;
   else if (d.type === "query" && d.text.length >= 2) key = `q:${d.text.toLowerCase()}`;
   else return json({ error: "need_address" }, 400);
@@ -41,22 +42,14 @@ export async function handleCheck(req: Request, env: Env): Promise<Response> {
 
   // Only cache misses cost CoinGecko calls, so only they count toward the per-IP limit.
   const ip = req.headers.get("cf-connecting-ip") ?? "local";
-  const minute = Math.floor(Date.now() / 60_000);
-  const h = hits.get(ip);
-  if (h && h.minute === minute && h.n >= PER_IP_PER_MIN) return json({ error: "slow_down" }, 429, { "retry-after": "60" });
-  hits.set(ip, { minute, n: h && h.minute === minute ? h.n + 1 : 1 });
-  if (hits.size > 5000) hits.clear();
-  // The website may use only a share of the daily call budget, so alerts never starve.
-  const cap = Number(env.CG_DAILY_CAP || "15000");
-  if ((await usedToday(env.DB, new Date())) >= cap * WEB_SHARE) return json({ error: "busy" }, 503, { "retry-after": "600" });
+  if (env.RL && !(await env.RL.limit({ key: `check:${ip}` })).success) return json({ error: "slow_down" }, 429, { "retry-after": "60" });
+  // The website has its own daily pool of lookups, so alerts never starve.
+  if (!(await takeShared(env.DB, "web"))) return json({ error: "busy" }, 503, { "retry-after": "600" });
 
   let out: Out;
   if (d.type === "solana") out = await tokenCheck(env, lang, "solana", d.address);
-  else if (d.type === "gt_token") out = await tokenCheck(env, lang, d.network, d.address);
-  else if (d.type === "evm") {
-    const network = await findTokenNetwork(env, d.address, EVM_NETWORKS);
-    out = network ? await tokenCheck(env, lang, network, d.address) : { status: 404, body: { error: "not_token" } };
-  } else if (d.type === "cg_coin") out = await coinCheck(env, lang, d.id);
+  else if (d.type === "gt_token") out = await tokenCheck(env, lang, "solana", d.address);
+  else if (d.type === "cg_coin") out = await coinCheck(env, lang, d.id);
   else out = await queryCheck(env, lang, (d as { text: string }).text);
 
   const body = JSON.stringify(out.body);
@@ -107,7 +100,11 @@ async function coinCheck(env: Env, lang: string, id: string): Promise<Out> {
 }
 
 async function tokenCheck(env: Env, lang: string, network: string, address: string): Promise<Out> {
-  const [info, pools] = await Promise.all([tokenInfo(env, network, address), tokenPools(env, network, address)]);
+  const [info, pools, risks] = await Promise.all([
+    tokenInfo(env, network, address),
+    tokenPools(env, network, address),
+    network === "solana" ? mintRisks(env.SOLANA_RPC, address) : Promise.resolve([]),
+  ]);
   if (!info.info) return info.status === 404 ? { status: 404, body: { error: "not_token" } } : { status: 502, body: { error: "upstream" } };
   const pool = topPool(pools.pools);
   const ageHours = pool?.createdAt ? (Date.now() - Date.parse(pool.createdAt)) / 3_600_000 : null;
@@ -120,8 +117,10 @@ async function tokenCheck(env: Env, lang: string, network: string, address: stri
     honeypot: i.honeypot,
     liquidityUsd: pool?.liquidityUsd,
     poolAgeHours: ageHours,
+    network,
+    token2022: risks,
   });
-  const vars = { top10: i.top10Pct?.toFixed(1) ?? "?", score: i.gtScore?.toFixed(0) ?? "?" };
+  const vars = { top10: i.top10Pct?.toFixed(1) ?? "?", score: i.gtScore?.toFixed(0) ?? "?", fee: v.feePct ?? "?" };
   return {
     status: 200,
     body: {

@@ -4,11 +4,12 @@ import type { Rule } from "../alerts/price";
 import { esc, gtLink, NETWORK_NAME, pct, short, usd, usdCompact } from "../format";
 import { age, okLine, t, type Key } from "../i18n";
 import { LEVEL_ICON, verdict, type Level } from "../safety";
+import type { MintRisk } from "../token2022";
 import type { Keyboard } from "./api";
 
 // Callback data must fit 64 bytes, so networks get one-letter codes.
 const NET_CODE: Record<string, string> = {
-  solana: "s", eth: "e", base: "b", bsc: "n", polygon_pos: "p", arbitrum: "a", optimism: "o", avax: "x", cg: "c",
+  solana: "s", eth: "e", base: "b", bsc: "n", polygon_pos: "p", arbitrum: "a", optimism: "o", avax: "x", cg: "c", nft: "f",
 };
 const CODE_NET = Object.fromEntries(Object.entries(NET_CODE).map(([k, v]) => [v, k]));
 
@@ -27,6 +28,7 @@ export function parseCb(data: string): { action: string; network?: string; targe
 
 export function menuKeyboard(lang: string): Keyboard {
   return [
+    [{ text: t(lang, "btn_portfolio"), callback_data: "pf" }],
     [{ text: t(lang, "btn_add"), callback_data: "add" }, { text: t(lang, "btn_list"), callback_data: "ls" }],
     [{ text: t(lang, "btn_check"), callback_data: "chk" }, { text: t(lang, "btn_scout"), callback_data: "sc" }],
     [{ text: t(lang, "btn_premium"), callback_data: "prem" }, { text: t(lang, "btn_help"), callback_data: "help" }],
@@ -38,7 +40,7 @@ export const backRow = (lang: string) => [{ text: t(lang, "btn_back"), callback_
 
 // ---------- safety ----------
 
-export function safetyText(lang: string, info: TokenInfo | null, pool: PoolInfo | null): { level: Level; text: string } {
+export function safetyText(lang: string, info: TokenInfo | null, pool: PoolInfo | null, token2022: MintRisk[] = []): { level: Level; text: string } {
   const poolAgeHours = pool?.createdAt ? (Date.now() - Date.parse(pool.createdAt)) / 3_600_000 : null;
   const v = verdict({
     gtScore: info?.gtScore,
@@ -48,9 +50,11 @@ export function safetyText(lang: string, info: TokenInfo | null, pool: PoolInfo 
     honeypot: info?.honeypot,
     liquidityUsd: pool?.liquidityUsd,
     poolAgeHours,
+    network: info?.network ?? null,
+    token2022,
   });
   const head = t(lang, `level_${v.level}` as Key);
-  const vars = { top10: info?.top10Pct?.toFixed(1) ?? "?", score: info?.gtScore?.toFixed(0) ?? "?" };
+  const vars = { top10: info?.top10Pct?.toFixed(1) ?? "?", score: info?.gtScore?.toFixed(0) ?? "?", fee: v.feePct ?? "?" };
   const lines = v.reasons.map((r) => "• " + t(lang, `r_${r}` as Key, vars));
   const ok = v.level === "ok" ? okLine(lang, { mint: info?.mint, freeze: info?.freeze, top10Pct: info?.top10Pct }) : null;
   if (ok) lines.push(ok);
@@ -65,12 +69,15 @@ export function shortVerdict(lang: string, info: TokenInfo | null, pool: PoolInf
 
 // ---------- cards ----------
 
-export function tokenCard(lang: string, info: TokenInfo, pool: PoolInfo | null): { text: string; keyboard: Keyboard } {
+/** CoinGecko attribution line, placed under the data it covers (brand.coingecko.com attribution guide). */
+export const sourceLine = (lang: string, src: "cg" | "gt") => `<i>${t(lang, src === "gt" ? "src_gt" : "src_cg")}</i>`;
+
+export function tokenCard(lang: string, info: TokenInfo, pool: PoolInfo | null, token2022: MintRisk[] = []): { text: string; keyboard: Keyboard } {
   const n = info.network;
   const net = NETWORK_NAME[n] ?? n;
   const lines = [
     `<b>${esc(info.name)}</b> (${esc(info.symbol)}) · ${net}`,
-    `<code>${info.address}</code>`,
+    `<code>${esc(info.address)}</code>`,
     "",
     `${t(lang, "card_price")} ${usd(pool?.priceUsd)} · 24h ${pct(pool?.change24h)}`,
     `${t(lang, "card_liq")} ${usdCompact(pool?.liquidityUsd)} · ${t(lang, "card_vol")} ${usdCompact(pool?.volume24h)}`,
@@ -81,14 +88,16 @@ export function tokenCard(lang: string, info: TokenInfo, pool: PoolInfo | null):
       info.gtScore !== null ? info.gtScore.toFixed(0) + "/100" : "n/a"
     }`,
     "",
-    safetyText(lang, info, pool).text,
+    safetyText(lang, info, pool, token2022).text,
     `<i>${t(lang, "not_advice")}</i>`,
+    sourceLine(lang, "gt"),
   ];
   const keyboard: Keyboard = [
     [
       { text: t(lang, "btn_alert"), callback_data: cb("al", n, info.address) },
       { text: t(lang, "btn_whale"), callback_data: cb("wh", n, info.address) },
     ],
+    [{ text: t(lang, "btn_hold"), callback_data: cb("hd", n, info.address) }],
     [
       { text: t(lang, "btn_chart"), url: gtLink(n, info.address) },
       { text: t(lang, "btn_is_wallet"), callback_data: cb("iw", n, info.address) },
@@ -117,12 +126,15 @@ export function coinCard(lang: string, c: CoinView): { text: string; keyboard: K
     "",
     `${t(lang, "card_price")} ${usd(c.price)} · 24h ${pct(c.change24h)} · 7d ${pct(c.change7d)}`,
     `${t(lang, "card_mcap")} ${usdCompact(c.marketCap)} · ${t(lang, "card_vol")} ${usdCompact(c.volume24h)}`,
+    "",
+    sourceLine(lang, "cg"),
   ];
   const keyboard: Keyboard = [
     [
       { text: t(lang, "btn_alert"), callback_data: cb("al", "cg", c.id) },
-      { text: t(lang, "btn_chart"), url: `https://www.coingecko.com/en/coins/${c.id}` },
+      { text: t(lang, "btn_hold"), callback_data: cb("hd", "cg", c.id) },
     ],
+    [{ text: t(lang, "btn_chart"), url: `https://www.coingecko.com/en/coins/${encodeURIComponent(c.id)}` }],
   ];
   if (c.solanaAddress) keyboard.push([{ text: "🛡 " + t(lang, "btn_check").replace(/^🛡 /, "") + " (Solana)", callback_data: cb("tk", "solana", c.solanaAddress) }]);
   keyboard.push(backRow(lang));
@@ -141,17 +153,27 @@ export function walletCard(
   if (!balances.length) {
     return {
       text: t(lang, "wallet_empty", { addr: address, net }),
-      keyboard: [[{ text: t(lang, "btn_watch_wallet"), callback_data: cb("ww", network, address) }], backRow(lang)],
+      keyboard: [
+        [
+          { text: t(lang, "btn_mine"), callback_data: cb("wm", network, address) },
+          { text: t(lang, "btn_watch_wallet"), callback_data: cb("ww", network, address) },
+        ],
+        backRow(lang),
+      ],
     };
   }
   const top = balances
     .slice(0, 6)
     .map((b) => `• ${esc(b.symbol || "?")} ${usdCompact(b.valueUsd)}${b.change24h !== null ? ` (${pct(b.change24h)})` : ""}`);
-  const keyboard: Keyboard = watchNetworks.slice(0, 3).map((n) => [
-    { text: `${t(lang, "btn_watch_wallet")}${watchNetworks.length > 1 ? " · " + (NETWORK_NAME[n] ?? n) : ""}`, callback_data: cb("ww", n, address) },
-  ]);
+  const keyboard: Keyboard = watchNetworks.slice(0, 3).map((n) => {
+    const suffix = watchNetworks.length > 1 ? " · " + (NETWORK_NAME[n] ?? n) : "";
+    return [
+      { text: `${t(lang, "btn_mine")}${suffix}`, callback_data: cb("wm", n, address) },
+      { text: `${t(lang, "btn_watch_wallet")}${suffix}`, callback_data: cb("ww", n, address) },
+    ];
+  });
   keyboard.push(backRow(lang));
-  return { text: [t(lang, "wallet_card", { addr: address, total: usdCompact(totalUsd) }), "", ...top].join("\n"), keyboard };
+  return { text: [t(lang, "wallet_card", { addr: address, total: usdCompact(totalUsd) }), "", ...top, "", sourceLine(lang, "gt")].join("\n"), keyboard };
 }
 
 export function rulePicker(lang: string, network: string, target: string, sym: string): { text: string; keyboard: Keyboard } {

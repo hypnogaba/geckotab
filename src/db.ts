@@ -14,18 +14,26 @@ export interface User {
   pending: string | null;
   ref_by: number | null;
   created_at: number;
+  lookup_min: number | null;
+  lookup_min_n: number;
+  lookup_day: string | null;
+  lookup_day_n: number;
 }
 
 export interface Watch {
   id: number;
   user_id: number;
-  kind: "wallet" | "coin" | "token";
+  kind: "wallet" | "coin" | "token" | "nft";
   network: string;
   target: string;
   label: string | null;
   rule: string;
   ref_price: number | null;
   created_at: number;
+  /** Wallet only: 1 when the wallet is the user's own and counts in the portfolio. */
+  mine: number;
+  /** Wallet only: hide transfers below this many USD. */
+  min_usd: number | null;
 }
 
 export async function getUser(db: D1Database, id: number): Promise<User | null> {
@@ -56,27 +64,31 @@ export async function listWatches(db: D1Database, userId: number): Promise<Watch
 }
 
 export function counts(ws: Watch[]) {
-  return { wallets: ws.filter((w) => w.kind === "wallet").length, assets: ws.filter((w) => w.kind !== "wallet").length };
+  return {
+    wallets: ws.filter((w) => w.kind === "wallet").length,
+    assets: ws.filter((w) => w.kind === "coin" || w.kind === "token").length,
+    nfts: ws.filter((w) => w.kind === "nft").length,
+  };
 }
 
 /** Add or update a watch and make sure the shared target exists with the right priority. */
 export async function addWatch(
   db: D1Database,
-  w: { user_id: number; kind: Watch["kind"]; network: string; target: string; label: string; rule: object; ref_price: number | null },
+  w: { user_id: number; kind: Watch["kind"]; network: string; target: string; label: string; rule: object; ref_price: number | null; mine?: boolean },
   premium: boolean,
 ) {
   await db.batch([
     db
       .prepare(
-        `INSERT INTO watches (user_id, kind, network, target, label, rule, ref_price, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO watches (user_id, kind, network, target, label, rule, ref_price, created_at, mine) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(user_id, kind, network, target) DO UPDATE SET rule = excluded.rule, label = excluded.label,
-           ref_price = COALESCE(watches.ref_price, excluded.ref_price)`,
+           ref_price = COALESCE(watches.ref_price, excluded.ref_price), mine = COALESCE(?, watches.mine)`,
       )
-      .bind(w.user_id, w.kind, w.network, w.target, w.label, JSON.stringify(w.rule), w.ref_price, Date.now()),
+      .bind(w.user_id, w.kind, w.network, w.target, w.label, JSON.stringify(w.rule), w.ref_price, Date.now(), w.mine ? 1 : 0, w.mine === undefined ? null : w.mine ? 1 : 0),
     db
       .prepare(
-        `INSERT INTO targets (kind, network, target, label, priority, next_check_at) VALUES (?, ?, ?, ?, ?, 0)
-         ON CONFLICT(kind, network, target) DO UPDATE SET priority = MAX(targets.priority, excluded.priority), next_check_at = 0`,
+        `INSERT INTO targets (kind, network, target, label, priority, next_check_at, snap_at) VALUES (?, ?, ?, ?, ?, 0, 0)
+         ON CONFLICT(kind, network, target) DO UPDATE SET priority = MAX(targets.priority, excluded.priority), next_check_at = 0, snap_at = 0`,
       )
       .bind(w.kind, w.network, w.target, w.label, premium ? 1 : 0),
   ]);
@@ -100,6 +112,21 @@ export async function removeWatch(db: D1Database, userId: number, id: number) {
     )
     .bind(w.kind, w.network, w.target, w.kind, w.network, w.target)
     .run();
+  if (w.kind === "wallet") {
+    await db
+      .prepare(
+        `DELETE FROM wallet_holdings WHERE network = ? AND wallet = ?
+         AND NOT EXISTS (SELECT 1 FROM watches WHERE kind = 'wallet' AND mine = 1 AND network = ? AND target = ?)`,
+      )
+      .bind(w.network, w.target, w.network, w.target)
+      .run();
+  }
+}
+
+/** Wallet settings: own wallet (counts in the portfolio) and the minimum transfer value. */
+export async function setWalletPrefs(db: D1Database, userId: number, id: number, prefs: { mine?: boolean; min_usd?: number | null }) {
+  if (prefs.mine !== undefined) await db.prepare("UPDATE watches SET mine = ? WHERE id = ? AND user_id = ? AND kind = 'wallet'").bind(prefs.mine ? 1 : 0, id, userId).run();
+  if (prefs.min_usd !== undefined) await db.prepare("UPDATE watches SET min_usd = ? WHERE id = ? AND user_id = ? AND kind = 'wallet'").bind(prefs.min_usd, id, userId).run();
 }
 
 /** Free users get N safety checks a day. Returns false when the check is not allowed. */

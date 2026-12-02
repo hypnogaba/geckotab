@@ -60,7 +60,7 @@ export function paidEnough(tx: ParsedTx | null, recipient: string, mint: string,
   return false;
 }
 
-async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T | null> {
+export async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T | null> {
   try {
     const res = await fetch(url, {
       method: "POST",
@@ -82,7 +82,7 @@ export async function verifyPayment(
 ): Promise<string | null> {
   const sigs = await rpc<{ signature: string; err: unknown }[]>(rpcUrl, "getSignaturesForAddress", [
     p.reference,
-    { limit: 5, commitment: "confirmed" },
+    { limit: 50, commitment: "confirmed" },
   ]);
   for (const s of sigs ?? []) {
     if (s.err) continue;

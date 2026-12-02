@@ -1,0 +1,32 @@
+{
+ "id": "pudgy-penguins",
+ "name": "Pudgy Penguins",
+ "symbol": "PPG",
+ "asset_platform_id": "ethereum",
+ "contract_address": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+ "native_currency": "ethereum",
+ "native_currency_symbol": "ETH",
+ "image": {
+  "small": "https://coin-images.coingecko.com/nft_contracts/images/38/small/pudgy.jpg?1730778323",
+  "small_2x": "https://coin-images.coingecko.com/nft_contracts/images/38/small_2x/pudgy.jpg?1730778323"
+ },
+ "floor_price": {
+  "native_currency": 2.07,
+  "usd": 3478.07
+ },
+ "floor_price_in_usd_24h_percentage_change": -3.73401,
+ "floor_price_24h_percentage_change": {
+  "usd": -3.7340135101523564,
+  "native_currency": -1.6595542911332386
+ },
+ "floor_price_7d_percentage_change": {
+  "usd": -2.286185567117702,
+  "native_currency": -2.1698113207547167
+ },
+ "number_of_unique_addresses": 4998.0,
+ "total_supply": 8888.0,
+ "volume_24h": {
+  "native_currency": 13.23,
+  "usd": 22187
+ }
+}

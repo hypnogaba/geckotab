@@ -5,19 +5,29 @@ export const EVM_NETWORKS = ["eth", "base", "bsc", "polygon_pos", "arbitrum", "o
 export const LIMITS = {
   free: {
     wallets: 5,
-    assets: 10,
+    assets: 20,
+    manual: 20,
+    nfts: 3,
     safetyPerDay: 5,
     networks: ["solana"] as readonly string[],
     walletEveryMin: 15,
     priceEveryMin: 5,
+    snapEveryMin: 180,
+    repriceEveryMin: 15,
+    nftEveryMin: 60,
   },
   premium: {
     wallets: 50,
-    assets: 100,
+    assets: 200,
+    manual: 200,
+    nfts: 20,
     safetyPerDay: Number.POSITIVE_INFINITY,
     networks: ["solana", ...EVM_NETWORKS] as readonly string[],
     walletEveryMin: 2,
     priceEveryMin: 1,
+    snapEveryMin: 15,
+    repriceEveryMin: 5,
+    nftEveryMin: 15,
   },
 } as const;
 

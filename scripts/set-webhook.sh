@@ -18,6 +18,10 @@ echo
 
 commands='[
  {"command":"start","description":"Start and show the menu"},
+ {"command":"portfolio","description":"Your portfolio: total, 24h, P&L"},
+ {"command":"hold","description":"A coin you hold: /hold BTC 0.5 @ 60000"},
+ {"command":"nft","description":"NFT collection: floor, alerts, holdings"},
+ {"command":"alerts","description":"Daily summary and move alerts"},
  {"command":"check","description":"Check a token: /check <address or link>"},
  {"command":"add","description":"Watch a wallet, coin or token"},
  {"command":"list","description":"What you are watching"},
@@ -26,15 +30,16 @@ commands='[
  {"command":"pause","description":"Pause all alerts"},
  {"command":"resume","description":"Resume alerts"},
  {"command":"lang","description":"English or Ukrainian"},
- {"command":"help","description":"How it works"}
+ {"command":"help","description":"How it works"},
+ {"command":"forget","description":"Delete everything stored about you"}
 ]'
 curl -sS "$api/setMyCommands" --data-urlencode "commands=${commands}" | sed 's/^/setMyCommands: /'
 echo
 curl -sS "$api/setMyDescription" \
-  --data-urlencode "description=Paste any token, wallet or link. GeckoTab shows price, liquidity, holders and a plain-words safety check, then alerts you with the reason behind every move. Data: CoinGecko API. Facts, not financial advice." | sed 's/^/setMyDescription: /'
+  --data-urlencode "description=Your crypto portfolio in your pocket. Add your wallets and the coins you hold anywhere, see the total, 24h and P&L, and get a message when your portfolio, a coin or an NFT floor moves, with the reason. Paste any token to check it. Data: CoinGecko API. Facts, not financial advice." | sed 's/^/setMyDescription: /'
 echo
 curl -sS "$api/setMyShortDescription" \
-  --data-urlencode "short_description=Token checks and wallet alerts, explained in plain words." | sed 's/^/setMyShortDescription: /'
+  --data-urlencode "short_description=Your crypto portfolio in your pocket: wallets, coins, NFT floors and alerts." | sed 's/^/setMyShortDescription: /'
 echo
 curl -sS "$api/getWebhookInfo" | sed 's/^/getWebhookInfo: /'
 echo

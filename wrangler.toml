@@ -15,7 +15,7 @@ migrations_dir = "migrations"
 
 [vars]
 CG_BASE = "https://pro-api.coingecko.com/api/v3"
-CG_DAILY_CAP = "15000"
+CG_DAILY_CAP = "16000"
 SOLANA_RPC = "https://api.mainnet-beta.solana.com"
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 PREMIUM_PRICE_USDC = "7"
@@ -23,6 +23,12 @@ PREMIUM_DAYS = "30"
 MERCHANT_WALLET = ""
 PUBLIC_URL = "https://geckotab.hypnogaba.workers.dev"
 BOT_USERNAME = "geckotab_bot"
+
+# Per-IP limit for the public endpoints (/api/check, /api/pay/status).
+[[ratelimits]]
+name = "RL"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
 
 [observability]
 enabled = true

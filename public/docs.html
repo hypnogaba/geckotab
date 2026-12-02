@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeckoTab docs</title>
+<meta name="description" content="How GeckoTab counts your portfolio, which alerts it sends, every command, the limits of Free and Premium, the safety check, and what it stores about you.">
+<meta name="theme-color" content="#f7f5f2">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/styles.css">
+<meta property="og:title" content="GeckoTab docs">
+<meta property="og:image" content="https://geckotab.hypnogaba.workers.dev/og.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/" aria-label="GeckoTab home"><img src="/logo.svg" alt="" width="28" height="28"><span>GeckoTab</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a class="link hide-sm" href="/#features">Features</a>
+      <a class="link hide-sm" href="/#questions">Questions</a>
+      <a class="btn btn-ink btn-sm" data-tg href="https://t.me/geckotab_bot"><span class="hide-xs">Open in&nbsp;</span>Telegram</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="docs">
+  <div class="wrap docs-grid">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ol>
+        <li><a href="#start">Getting started</a></li>
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#alerts">Alerts</a></li>
+        <li><a href="#nft">NFT collections</a></li>
+        <li><a href="#safety">Safety check</a></li>
+        <li><a href="#commands">Commands</a></li>
+        <li><a href="#limits">Free and Premium</a></li>
+        <li><a href="#privacy">Data and privacy</a></li>
+        <li><a href="#later">Not built yet</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <h1>GeckoTab docs</h1>
+      <p class="lede">GeckoTab is a Telegram bot for your crypto portfolio. It counts your wallets, the coins you hold elsewhere and your NFT collections, and sends a message when something moves. Everything happens in the chat with <a class="link" data-tg href="https://t.me/geckotab_bot">@geckotab_bot</a>.</p>
+
+      <h2 id="start">Getting started</h2>
+      <ol>
+        <li>Open the bot and press Start. Pick 💼 Portfolio in the menu.</li>
+        <li>Add a wallet: paste its address, then tap <b>💼 It's my wallet</b>.</li>
+        <li>Add a coin you hold on an exchange: <code>/hold BTC 0.5 @ 60000</code>. The price after <code>@</code> is your average buy price and is optional.</li>
+        <li>Add an NFT collection: <code>/nft pudgy penguins</code>, then <b>💼 I hold this</b>.</li>
+      </ol>
+      <p>You can also paste anything at any time: a token address, a wallet, a link from CoinGecko, GeckoTerminal, DEX Screener, pump.fun, OpenSea or Magic Eden, or a ticker like <code>SOL</code>.</p>
+
+      <h2 id="portfolio">Portfolio</h2>
+      <h3>What counts</h3>
+      <ul>
+        <li><b>Your wallets.</b> Only wallets you marked as yours. Wallets you just watch (👁) never count in the total. Tokens worth under $1, and tokens without a real pool (under $10K in all pools), are left out as dust and spam.</li>
+        <li><b>Coins added by hand.</b> Anything with a CoinGecko price: listed coins and onchain tokens.</li>
+        <li><b>NFT collections.</b> The number you hold times the floor price in dollars.</li>
+      </ul>
+      <h3>How often it updates</h3>
+      <p>Wallet balances are read every 3 hours in Free and every 15 minutes in Premium, and right after the bot sees a new transfer in the wallet. Prices are refreshed every 15 minutes in Free and every 5 minutes in Premium. NFT floors every hour in Free, every 15 minutes in Premium.</p>
+      <h3>24h change and P&amp;L</h3>
+      <p>The 24h change is the change of what you hold now, using each asset's own 24h price change. P&amp;L is shown only for coins where you gave an average buy price: today's value minus what you paid. The chain does not say what you paid for wallet tokens, so wallets show value and 24h change, never a guessed P&amp;L.</p>
+      <p>To change an amount send <code>/hold</code> again with the new number. <code>/hold BTC 0</code> removes it. <b>✏️ Edit</b> on the portfolio card removes holdings and sets buy prices.</p>
+
+      <h2 id="alerts">Alerts</h2>
+      <h3>Daily summary</h3>
+      <p>Total, 24h change, P&amp;L and the biggest movers, once a day at the hour you pick (08:00, 09:00, 12:00 or 20:00 in your time zone). On by default at 09:00. Change it in <b>🔔 Summary and alerts</b> or with /alerts.</p>
+      <h3>Portfolio move alert</h3>
+      <p>A message when the whole portfolio moves 3, 5 or 10 percent from the last alert (5% by default). It follows prices only. When what you hold changes (a deposit, a sale, an edit), the bot takes the new total as the starting point, so it never reports your own deposit as a market move.</p>
+      <h3>Price alerts on coins and tokens</h3>
+      <p>Tap 🔔 on any card: a move of ±5, 10 or 20 percent, or a price above or below a level. Level alerts fire once. When a listed coin moves, the alert carries the news line CoinGecko links to the move, if there is one.</p>
+      <h3>Wallet alerts</h3>
+      <p>Each transaction of a watched wallet arrives as one message with amounts in dollars. Hide small transfers below $100, $1K or $10K per wallet. In Premium, a new token that lands in the wallet gets a one-line safety verdict.</p>
+      <h3>Premium only</h3>
+      <p>Whale trades on your tokens above a size you pick, and the new pool scout (Careful, Balanced or Degen) for fresh Solana pools.</p>
+      <p>/pause stops every alert, /resume turns them back on.</p>
+
+      <h2 id="nft">NFT collections</h2>
+      <p>Send <code>/nft</code> with a name, or a link from CoinGecko, OpenSea or Magic Eden. The card shows the floor in dollars and in the native coin, the 24h and 7d change, owners and supply. <b>🔔 Floor alert</b> works like a price alert. <b>💼 I hold this</b> adds the collection to your portfolio at the floor price. Marketplace links are matched by name, so if one is not found, try the collection name.</p>
+
+      <h2 id="safety">Safety check</h2>
+      <p>Every token card ends with a verdict: 🟢 looks fine on the basics, 🟡 be careful, 🔴 high risk, or ⚪️ not enough data. Each reason is one fact you can check yourself:</p>
+      <ul>
+        <li>The creator can still print more tokens (mint authority) or freeze yours (freeze authority).</li>
+        <li>Token-2022 settings read from the Solana chain: a permanent delegate that can move or burn your tokens, a transfer hook, a transfer fee, tokens that cannot be sent, new holders frozen by default, paused transfers.</li>
+        <li>A honeypot flag, and on EVM networks a missing honeypot check counts as a reason to be careful.</li>
+        <li>Less than $10K in the pool, the top 10 wallets holding over half, a pool under a day old, a low GeckoTerminal score.</li>
+      </ul>
+      <p>Unknown is never shown as safe. A clean check does not mean a token will go up. Facts, not financial advice.</p>
+
+      <h2 id="commands">Commands</h2>
+      <table class="plans">
+        <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>/portfolio</code></th><td>Your total, 24h, P&amp;L and holdings</td></tr>
+          <tr><th scope="row"><code>/hold BTC 0.5 @ 60000</code></th><td>Add or change a coin you hold; <code>0</code> removes it</td></tr>
+          <tr><th scope="row"><code>/nft name or link</code></th><td>NFT collection card, floor alert, holdings</td></tr>
+          <tr><th scope="row"><code>/alerts</code></th><td>Daily summary hour, move alert, time zone</td></tr>
+          <tr><th scope="row"><code>/check address</code></th><td>Safety card of a token</td></tr>
+          <tr><th scope="row"><code>/list</code></th><td>Everything you watch; remove items</td></tr>
+          <tr><th scope="row"><code>/scout</code></th><td>New pool scout (Premium)</td></tr>
+          <tr><th scope="row"><code>/premium</code></th><td>Plans and payment</td></tr>
+          <tr><th scope="row"><code>/pause</code>, <code>/resume</code></th><td>Stop and start all alerts</td></tr>
+          <tr><th scope="row"><code>/lang</code></th><td>English or Ukrainian</td></tr>
+          <tr><th scope="row"><code>/forget</code></th><td>Delete everything stored about you</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="limits">Free and Premium</h2>
+      <table class="plans">
+        <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Free</th><th scope="col">Premium</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Wallets (yours and watched)</th><td>5</td><td>50</td></tr>
+          <tr><th scope="row">Coins added by hand</th><td>20</td><td>200</td></tr>
+          <tr><th scope="row">NFT collections</th><td>3</td><td>20</td></tr>
+          <tr><th scope="row">Price alerts on coins and tokens</th><td>20</td><td>200</td></tr>
+          <tr><th scope="row">Daily summary and move alert</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Wallet balances</th><td>Every 3 h</td><td>Every 15 min</td></tr>
+          <tr><th scope="row">Portfolio prices</th><td>Every 15 min</td><td>Every 5 min</td></tr>
+          <tr><th scope="row">Wallet transfers</th><td>About every 15 min</td><td>About every 2 min</td></tr>
+          <tr><th scope="row">Networks</th><td>Solana and listed coins</td><td>Solana, Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Avalanche</td></tr>
+          <tr><th scope="row">Token checks</th><td>5 a day</td><td>Unlimited</td></tr>
+          <tr><th scope="row">Whale trades and pool scout</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Lookups</th><td>20 a minute, 300 a day</td><td>40 a minute, 3,000 a day</td></tr>
+        </tbody>
+      </table>
+      <p>Premium costs 7 USDC for 30 days, paid with Solana Pay: a QR code or a link that opens your wallet. No account, no card, nothing renews on its own. Payments open soon.</p>
+
+      <h2 id="privacy">Data and privacy</h2>
+      <ul>
+        <li><b>What is stored:</b> your Telegram id and username, language, what you watch and hold, your alert settings, and which alerts were already sent (kept 7 days).</li>
+        <li><b>What is never asked:</b> keys, seed phrases, exchange logins, wallet connections or signatures. The bot reads public addresses only.</li>
+        <li><b>Delete it:</b> /forget deletes your watches, portfolio, settings and user record at once. Records of paid Premium stay for accounting.</li>
+        <li><b>Security:</b> the site sends a strict Content Security Policy and loads no third-party scripts; the Telegram webhook only accepts calls signed with a secret; public endpoints are rate limited.</li>
+        <li><b>Data sources:</b> the CoinGecko API (prices, onchain pools, holders, wallet balances and transfers, NFT floors) and the Solana chain (Token-2022 settings, payments). GeckoTab is an independent project and is not affiliated with CoinGecko.</li>
+      </ul>
+
+      <h2 id="later">Not built yet</h2>
+      <p>Importing a portfolio from a CSV file (including an export from a CoinGecko portfolio), group chats and channels, buy and sell labels on wallet swaps, token unlock alerts, and alerts in seconds instead of minutes. The source is on <a class="link" href="https://github.com/hypnogaba/geckotab">GitHub</a>.</p>
+    </article>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Data provided by <a class="link" href="https://www.coingecko.com/en/api?utm_source=geckotab&amp;utm_medium=referral">CoinGecko API</a>. Not affiliated with CoinGecko. Facts, not financial advice.</p>
+    <p><a class="link" href="/">Home</a> · <a class="link" href="https://github.com/hypnogaba/geckotab">Source on GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,6 +1,7 @@
 /** /pay page: QR code and "open in wallet" link for a Solana Pay request, with live status. */
 import type { Env } from "../env";
 import { esc } from "../format";
+import { PAGE_HEADERS } from "./headers";
 import { buildPayUrl } from "../pay/solanapay";
 import { checkPayment } from "../scheduler";
 
@@ -22,40 +23,30 @@ export async function handlePayPage(req: Request, env: Env): Promise<Response> {
   });
   const bot = env.BOT_USERNAME ? `https://t.me/${env.BOT_USERNAME}` : "/";
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GeckoTab Premium</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
+<title>GeckoTab Premium</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/styles.css"></head>
 <body class="pay"><main class="pay-card">
 <a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28"> GeckoTab</a>
 <h1>Premium · ${esc(p.amount)} USDC</h1>
 <p class="muted">${esc(env.PREMIUM_DAYS)} days. Scan with a Solana wallet or open it on this phone.</p>
-<div id="qr" class="qr" aria-label="Payment QR code"></div>
+<div id="qr" class="qr" aria-label="Payment QR code" data-url="${esc(payUrl)}" data-ref="${esc(p.reference)}"></div>
 <a class="btn btn-primary" href="${esc(payUrl)}">Open in wallet</a>
 <p id="status" class="status" data-state="${esc(p.status)}">${p.status === "paid" ? "Paid. Premium is on." : "Waiting for the payment…"}</p>
 <a class="btn" href="${esc(bot)}">Back to Telegram</a>
 <p class="fine">USDC on Solana to ${esc(env.MERCHANT_WALLET.slice(0, 4))}…${esc(env.MERCHANT_WALLET.slice(-4))}. Premium turns on by itself after the transfer confirms.</p>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>
-(function(){
-  var q = qrcode(0, "M"); q.addData(${JSON.stringify(payUrl)}); q.make();
-  document.getElementById("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 2 });
-  var s = document.getElementById("status");
-  if (s.dataset.state === "paid") return;
-  var tries = 0;
-  var timer = setInterval(function(){
-    if (++tries > 120) return clearInterval(timer);
-    fetch("/api/pay/status?r=${esc(p.reference)}").then(function(r){ return r.json(); }).then(function(j){
-      if (j.paid) { s.textContent = "Paid. Premium is on. You can go back to Telegram."; s.dataset.state = "paid"; clearInterval(timer); }
-    }).catch(function(){});
-  }, 6000);
-})();
-</script></body></html>`;
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+<script src="/vendor/qrcode.js"></script>
+<script src="/pay.js"></script></body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...PAGE_HEADERS } });
 }
 
 const lastCheck = new Map<string, number>();
+const REF_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export async function handlePayStatus(req: Request, env: Env): Promise<Response> {
   const ref = new URL(req.url).searchParams.get("r") ?? "";
+  if (!REF_RE.test(ref)) return Response.json({ paid: false }, { status: 400 });
+  const ip = req.headers.get("cf-connecting-ip") ?? "local";
+  if (env.RL && !(await env.RL.limit({ key: `pay:${ip}` })).success) return Response.json({ paid: false }, { status: 429 });
   const row = await env.DB.prepare("SELECT status FROM payments WHERE reference = ?").bind(ref).first<{ status: string }>();
   if (!row) return Response.json({ paid: false }, { status: 404 });
   if (row.status === "paid") return Response.json({ paid: true });

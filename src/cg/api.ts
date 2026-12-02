@@ -64,6 +64,24 @@ export interface Balance {
   address: string;
   valueUsd: number | null;
   change24h: number | null;
+  amount: number | null;
+  priceUsd: number | null;
+  /** Liquidity of all pools of the token; tiny values mean spam. */
+  reserveUsd: number | null;
+}
+
+export interface Nft {
+  id: string;
+  name: string;
+  symbol: string;
+  platform: string | null;
+  floorUsd: number | null;
+  floorNative: number | null;
+  nativeSymbol: string;
+  change24h: number | null;
+  change7d: number | null;
+  owners: number | null;
+  supply: number | null;
 }
 
 export interface Coin {
@@ -154,12 +172,38 @@ export function parseBalances(j: J): { totalUsd: number | null; balances: Balanc
     address: b.address,
     valueUsd: num(b.value_usd),
     change24h: num(b.h24_price_change_percentage),
+    amount: num(b.balance),
+    priceUsd: num(b.price_usd),
+    reserveUsd: num(b.total_reserve_in_usd),
   }));
   balances.sort((x, y) => (y.valueUsd ?? 0) - (x.valueUsd ?? 0));
   return { totalUsd: num(a?.total_value_usd), balances };
 }
 
+export function parseNft(j: J): Nft | null {
+  if (!j?.id) return null;
+  return {
+    id: j.id,
+    name: j.name ?? j.id,
+    symbol: String(j.symbol ?? "").toUpperCase(),
+    platform: j.asset_platform_id ?? null,
+    floorUsd: num(j.floor_price?.usd),
+    floorNative: num(j.floor_price?.native_currency),
+    nativeSymbol: String(j.native_currency_symbol ?? "").toUpperCase(),
+    change24h: num(j.floor_price_24h_percentage_change?.usd ?? j.floor_price_in_usd_24h_percentage_change),
+    change7d: num(j.floor_price_7d_percentage_change?.usd),
+    owners: num(j.number_of_unique_addresses),
+    supply: num(j.total_supply),
+  };
+}
+
 // ---------- calls ----------
+
+/** One NFT collection by CoinGecko id. */
+export async function nftInfo(env: Env, id: string): Promise<Nft | null> {
+  const r = await cg<J>(env, `nfts/${encodeURIComponent(id)}`);
+  return r.ok ? parseNft(r.data) : null;
+}
 
 export async function coinPrices(env: Env, ids: string[]) {
   const r = await cg<Record<string, { usd?: number; usd_24h_change?: number }>>(env, "simple/price", {
@@ -265,7 +309,12 @@ export async function search(env: Env, query: string) {
     rank: num(c.market_cap_rank),
     image: typeof c.large === "string" ? c.large : typeof c.thumb === "string" ? c.thumb : null,
   }));
-  return { ok: r.ok, coins };
+  const nfts: { id: string; name: string; symbol: string }[] = (r.data?.nfts ?? []).slice(0, 5).map((n: J) => ({
+    id: n.id,
+    name: n.name,
+    symbol: String(n.symbol ?? "").toUpperCase(),
+  }));
+  return { ok: r.ok, coins, nfts };
 }
 
 export async function coinInfo(env: Env, id: string) {
