@@ -29,6 +29,9 @@ import {
   saveAvg,
   saveHolding,
   settingsCallback,
+  maybeAskTz,
+  pickTz,
+  tzPrompt,
   showEdit,
   showNftById,
   showPortfolio,
@@ -59,6 +62,7 @@ import { detect, pickCoin } from "../detect";
 import type { Env } from "../env";
 import { esc, NETWORK_NAME, parseTyped, short, usd, usdCompact } from "../format";
 import { dateStr, langOf, t } from "../i18n";
+import { statsMessage } from "./stats";
 import { newReference } from "../pay/solanapay";
 import { EVM_NETWORKS, LIMITS, isPremium, networkAllowed } from "../plan";
 import { answer, send, type Keyboard } from "./api";
@@ -160,6 +164,10 @@ async function onText(c: Ctx, text: string) {
       return toggleLang(c);
     case "/myid":
       return send(c.env, c.chat, t(c.lang, "myid", { id: c.user.id }));
+    case "/stats":
+      // Owner only. Anyone else gets the menu, as if the command did not exist.
+      if (c.env.OWNER_CHAT_ID && c.chat === Number(c.env.OWNER_CHAT_ID)) return send(c.env, c.chat, await statsMessage(c.env));
+      return send(c.env, c.chat, t(c.lang, "menu"), menuKeyboard(c.lang));
   }
   if (c.user.pending) {
     const done = await answerPending(c, text);
@@ -438,7 +446,8 @@ async function watchWallet(c: Ctx, network: string, address: string, mine = fals
   if (w) kb.push([1, 100, 1000, 10000].map((v) => ({ text: `${(w.min_usd ?? 1) === v ? "✓ " : ""}< ${MIN_LABEL[v]}`, callback_data: `mv|${w.id}|${v}` })));
   kb.push(mine ? [{ text: t(c.lang, "btn_portfolio"), callback_data: "pf" }] : [{ text: t(c.lang, "btn_list"), callback_data: "ls" }]);
   kb.push(backRow(c.lang));
-  return reply(c, t(c.lang, mine ? "wallet_added_mine" : "wallet_added", vars) + "\n\n" + t(c.lang, "min_prompt", { addr: esc(short(address)) }), kb);
+  await reply(c, t(c.lang, mine ? "wallet_added_mine" : "wallet_added", vars) + "\n\n" + t(c.lang, "min_prompt", { addr: esc(short(address)) }), kb);
+  if (mine) await maybeAskTz(c);
 }
 
 type Pending =
@@ -531,7 +540,12 @@ async function onCallback(env: Env, q: TgCallback) {
         return editCallback(c, action, Number(parts[1]));
       case "sk":
         await setUserField(env.DB, user.id, "pending", null);
-        return showPortfolio({ ...c, editId: undefined });
+        await showPortfolio({ ...c, editId: undefined });
+        return maybeAskTz(c);
+      case "tz":
+        return pickTz(c, parts[1] ?? "");
+      case "tzp":
+        return tzPrompt(c, true);
       case "hd": {
         c.editId = undefined;
         if (network !== "cg" && !networkAllowed(tierOf(user), network!)) return lockedNetwork(c, network!);

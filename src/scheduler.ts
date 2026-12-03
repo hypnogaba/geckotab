@@ -465,6 +465,8 @@ async function housekeeping(env: Env) {
     env.DB.prepare("DELETE FROM sent WHERE sent_at < ?").bind(weekAgo),
     env.DB.prepare("UPDATE payments SET status = 'expired' WHERE status = 'pending' AND created_at < ?").bind(Date.now() - 86_400_000),
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'scout:seen:%'"),
+    // Visitor hashes only dedupe one day; the daily counters in site_hits stay.
+    env.DB.prepare("DELETE FROM site_visitors WHERE day < ?").bind(new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10)),
     // Symbol cache: keep only what a watch, a target or a holding still uses.
     env.DB.prepare(
       `DELETE FROM kv WHERE k LIKE 'sym:%' AND NOT EXISTS (SELECT 1 FROM targets t WHERE 'sym:' || t.network || ':' || t.target = kv.k)

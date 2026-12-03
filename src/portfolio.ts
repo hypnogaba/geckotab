@@ -105,6 +105,20 @@ export function localParts(now: number, tz: number): { day: string; hour: number
   return { day: d.toISOString().slice(0, 10), hour: d.getUTCHours() };
 }
 
+/**
+ * Time zone picker: one offset per local hour, from Hawaii (UTC−10) to New Zealand summer (UTC+13).
+ * Sorted by the local time the user sees now, so they tap the time on their own clock.
+ */
+export function tzChoices(now: number): { tz: number; label: string }[] {
+  const out: { tz: number; label: string; hour: number }[] = [];
+  for (let h = -10; h <= 13; h++) {
+    const d = new Date(now + h * 3_600_000);
+    const hh = d.getUTCHours();
+    out.push({ tz: h * 60, hour: hh, label: `${String(hh).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}` });
+  }
+  return out.sort((a, b) => a.hour - b.hour).map(({ tz, label }) => ({ tz, label }));
+}
+
 /** Summary due: within 3 hours after the chosen local hour (a busy tick may be late), once a local day. */
 export function digestDue(now: number, tz: number, hour: number | null, last: string | null): boolean {
   if (hour === null || hour === undefined) return false;

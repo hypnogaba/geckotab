@@ -4,9 +4,11 @@ import { handleUpdate, type TgUpdate } from "./tg/router";
 import { handleCheck } from "./web/check";
 import { secure } from "./web/headers";
 import { handlePayPage, handlePayStatus } from "./web/pay";
+import { countVisit, pageOf } from "./web/visits";
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    if (pageOf(req)) ctx.waitUntil(countVisit(env, req).catch((e) => console.error("visit", e)));
     return secure(await route(req, env));
   },
 

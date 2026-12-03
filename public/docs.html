@@ -71,9 +71,9 @@
 
       <h2 id="alerts">Alerts</h2>
       <h3>Daily summary</h3>
-      <p>Total, 24h change, P&amp;L and the biggest movers, once a day at the hour you pick (08:00, 09:00, 12:00 or 20:00 in your time zone). On by default at 09:00. Change it in <b>🔔 Summary and alerts</b> or with /alerts.</p>
+      <p>Total, 24h change, P&amp;L and the biggest movers, once a day at the hour you pick (08:00, 09:00, 12:00 or 20:00 in your time zone). On by default at 09:00. After you add the first coin or wallet, the bot asks what time it is for you, one tap, so the summary comes in your morning. Change it in <b>🔔 Summary and alerts</b> or with /alerts.</p>
       <h3>Portfolio move alert</h3>
-      <p>A message when the whole portfolio moves 3, 5 or 10 percent from the last alert (5% by default). It follows prices only. When what you hold changes (a deposit, a sale, an edit), the bot takes the new total as the starting point, so it never reports your own deposit as a market move.</p>
+      <p>A message when the whole portfolio moves 3, 5 or 10 percent from the last alert (5% by default), and says since when it counts. The first one counts from when you started. It follows prices only. When what you hold changes (a deposit, a sale, an edit), the bot takes the new total as the starting point, so it never reports your own deposit as a market move.</p>
       <h3>Price alerts on coins and tokens</h3>
       <p>Tap 🔔 on any card: a move of ±5, 10 or 20 percent, or a price above or below a level. Level alerts fire once. When a listed coin moves, the alert carries the news line CoinGecko links to the move, if there is one.</p>
       <h3>Wallet alerts</h3>
@@ -139,6 +139,7 @@
         <li><b>What is never asked:</b> keys, seed phrases, exchange logins, wallet connections or signatures. The bot reads public addresses only.</li>
         <li><b>Delete it:</b> /forget deletes your watches, portfolio, settings and user record at once. Records of paid Premium stay for accounting.</li>
         <li><b>Security:</b> the site sends a strict Content Security Policy and loads no third-party scripts; the Telegram webhook only accepts calls signed with a secret; public endpoints are rate limited.</li>
+        <li><b>Site visits:</b> the site counts page views and visitors per day without cookies. A visitor is a one-day hash of the IP address and browser that is deleted after two days; the IP itself is never stored.</li>
         <li><b>Data sources:</b> the CoinGecko API (prices, onchain pools, holders, wallet balances and transfers, NFT floors) and the Solana chain (Token-2022 settings, payments). GeckoTab is an independent project and is not affiliated with CoinGecko.</li>
       </ul>
 

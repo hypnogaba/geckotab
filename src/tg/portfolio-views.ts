@@ -64,7 +64,26 @@ export function digestText(lang: string, items: Item[]): string {
   return [t(lang, "pf_digest_title"), ...headLines(lang, items), ...moversLines(lang, items), t(lang, "pf_open"), sourceLine(lang, "cg")].join("\n");
 }
 
-export function moveText(lang: string, items: Item[], changePct: number): string {
-  const head = t(lang, changePct >= 0 ? "pf_move_up" : "pf_move_down", { pct: pct(Math.abs(changePct)).replace(/^[+−]/, "") });
+const MONTHS: Record<string, string[]> = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  uk: ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"],
+};
+
+/** "07:01" for today, "2 Dec, 16:46" for another day, with the year when it differs. Local time of the user. */
+export function whenText(lang: string, at: number, now: number, tz: number): string {
+  const d = new Date(at + tz * 60_000);
+  const n = new Date(now + tz * 60_000);
+  const time = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  if (d.toISOString().slice(0, 10) === n.toISOString().slice(0, 10)) return time;
+  const year = d.getUTCFullYear() !== n.getUTCFullYear() ? ` ${d.getUTCFullYear()}` : "";
+  return `${d.getUTCDate()} ${(MONTHS[lang] ?? MONTHS.en)[d.getUTCMonth()]}${year}, ${time}`;
+}
+
+/** `since` is when the alert base was set, already formatted by whenText; null = unknown (an old base). */
+export function moveText(lang: string, items: Item[], changePct: number, since: string | null = null): string {
+  const head = t(lang, changePct >= 0 ? "pf_move_up" : "pf_move_down", {
+    pct: pct(Math.abs(changePct)).replace(/^[+−]/, ""),
+    since: since === null ? t(lang, "pf_since_last") : t(lang, "pf_since_at", { when: since }),
+  });
   return [head, ...headLines(lang, items), ...moversLines(lang, items), t(lang, "pf_open"), sourceLine(lang, "cg")].join("\n");
 }

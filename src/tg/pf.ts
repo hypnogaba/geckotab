@@ -16,11 +16,14 @@ import {
   removeManual,
   setManualAvg,
   setPortfolioField,
+  claimTzQuestion,
+  setTz,
   upsertManual,
 } from "../portfolio-db";
 import { send, type Keyboard } from "./api";
 import { lookupAllowed, premiumRow, reply, type Ctx } from "./ctx";
 import { portfolioText } from "./portfolio-views";
+import { tzChoices } from "../portfolio";
 import { backRow, cb, sourceLine } from "./views";
 
 export type HoldKind = "coin" | "token" | "nft";
@@ -188,7 +191,8 @@ export async function saveHolding(c: Ctx, a: Asset, amount: number, avg: number 
     if (row) return askAvgPrice(c, row.id, a.sym);
   }
   const avgText = avg !== null ? t(c.lang, "hold_avg", { avg: usd(avg) }) : "";
-  return send(c.env, c.chat, t(c.lang, "hold_saved", { amt: fmtAmount(amount), sym: esc(a.sym), avg: avgText }), [pfRow(c.lang)]);
+  await send(c.env, c.chat, t(c.lang, "hold_saved", { amt: fmtAmount(amount), sym: esc(a.sym), avg: avgText }), [pfRow(c.lang)]);
+  return maybeAskTz(c);
 }
 
 export async function askAvgPrice(c: Ctx, id: number, sym: string) {
@@ -199,12 +203,13 @@ export async function askAvgPrice(c: Ctx, id: number, sym: string) {
 export async function saveAvg(c: Ctx, id: number, sym: string, avg: number) {
   await setManualAvg(c.env.DB, c.user.id, id, avg);
   const row = (await listManual(c.env.DB, c.user.id)).find((r) => r.id === id);
-  return send(
+  await send(
     c.env,
     c.chat,
     t(c.lang, "hold_saved", { amt: row ? fmtAmount(row.amount) : "", sym: esc(row?.symbol ?? sym), avg: t(c.lang, "hold_avg", { avg: usd(avg) }) }),
     [pfRow(c.lang)],
   );
+  return maybeAskTz(c);
 }
 
 /** /hold BTC 0.5 @ 60000 */
@@ -324,10 +329,39 @@ function tzText(tz: number): string {
   return `${sign}${Math.floor(a / 60)}${a % 60 ? ":" + String(a % 60).padStart(2, "0") : ""}`;
 }
 
+const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
+
+/** "What time is it for you?" with one button per local time; the tapped button carries the offset. */
+export async function tzPrompt(c: Ctx, edit = false) {
+  await ensurePortfolio(c.env.DB, c.user.id, c.lang);
+  const p = (await getPortfolio(c.env.DB, c.user.id))!;
+  const choices = tzChoices(Date.now());
+  const kb: Keyboard = [];
+  for (let i = 0; i < choices.length; i += 4)
+    kb.push(choices.slice(i, i + 4).map((x) => ({ text: `${x.tz === p.tz ? "✓ " : ""}${x.label}`, callback_data: `tz|${x.tz}` })));
+  kb.push([{ text: t(c.lang, "btn_pf_alerts"), callback_data: "ps" }]);
+  const text = t(c.lang, "tz_ask", { hour: hh(p.digest_hour ?? 9) });
+  return edit ? reply(c, text, kb) : send(c.env, c.chat, text, kb);
+}
+
+/** Ask for the time zone once, right after the first thing lands in the portfolio. */
+export async function maybeAskTz(c: Ctx) {
+  if (await claimTzQuestion(c.env.DB, c.user.id)) await tzPrompt(c);
+}
+
+export async function pickTz(c: Ctx, val: string) {
+  const tz = Number(val);
+  if (!Number.isInteger(tz) || tz % 60 !== 0 || tz < -720 || tz > 840) return;
+  await ensurePortfolio(c.env.DB, c.user.id, c.lang);
+  await setTz(c.env.DB, c.user.id, tz);
+  const p = (await getPortfolio(c.env.DB, c.user.id))!;
+  const hour = p.digest_hour !== null ? hh(p.digest_hour) : hh(9);
+  return reply(c, t(c.lang, "tz_set", { tz: tzText(tz), hour }), [[{ text: t(c.lang, "btn_pf_alerts"), callback_data: "ps" }], pfRow(c.lang)]);
+}
+
 export async function showSettings(c: Ctx) {
   await ensurePortfolio(c.env.DB, c.user.id, c.lang);
   const p = (await getPortfolio(c.env.DB, c.user.id))!;
-  const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
   const text = t(c.lang, "pfs_title", {
     digest: p.digest_hour !== null ? hh(p.digest_hour) : t(c.lang, "pfs_off"),
     move: p.move_pct ? t(c.lang, "pfs_move", { pct: p.move_pct }) : t(c.lang, "pfs_off"),
@@ -343,6 +377,7 @@ export async function showSettings(c: Ctx) {
       { text: t(c.lang, "btn_tz_minus"), callback_data: "pz|-60" },
       { text: t(c.lang, "btn_tz_plus"), callback_data: "pz|60" },
     ],
+    [{ text: t(c.lang, "btn_tz_pick"), callback_data: "tzp" }],
     pfRow(c.lang),
   ];
   return reply(c, text, kb);
@@ -363,7 +398,7 @@ export async function settingsCallback(c: Ctx, action: "ph" | "pm" | "pz", val: 
     if (d !== 60 && d !== -60) return;
     const p = await getPortfolio(c.env.DB, c.user.id);
     const tz = Math.max(-720, Math.min(840, (p?.tz ?? 0) + d));
-    await setPortfolioField(c.env.DB, c.user.id, "tz", tz);
+    await setTz(c.env.DB, c.user.id, tz);
   }
   return showSettings(c);
 }

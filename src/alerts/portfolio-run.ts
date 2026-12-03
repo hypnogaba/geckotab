@@ -8,7 +8,7 @@ import type { Tick } from "../scheduler";
 import { isPremium, LIMITS } from "../plan";
 import { digestDue, holdingsSig, keepBalance, localParts, moveEvent, stepIndex, valuate } from "../portfolio";
 import { loadItems, type PortfolioRow } from "../portfolio-db";
-import { digestText, moveText } from "../tg/portfolio-views";
+import { digestText, moveText, whenText } from "../tg/portfolio-views";
 import { sourceLine } from "../tg/views";
 import { afterEvents, parseRule, priceEvents } from "./price";
 import { esc, pct, usd } from "../format";
@@ -202,18 +202,21 @@ export async function runPortfolioAlerts(tick: Tick) {
     const v = valuate(items);
     let s = stepIndex({ idx: p.idx, ref_idx: p.ref_idx, nav: p.nav, sig: p.sig }, v.value, holdingsSig(items));
     const u = { user_id: p.user_id, chat_id: p.chat_id };
+    // The base starts at the first priced evaluation; bases from before ref_at existed stay unknown.
+    let refAt = p.ref_at ?? (p.nav === null && s.nav !== null ? now : null);
     const ev = moveEvent(s, p.move_pct);
     if (ev) {
-      await tick.say(u, moveText(p.lang, items, ev.changePct));
+      await tick.say(u, moveText(p.lang, items, ev.changePct, refAt === null ? null : whenText(p.lang, refAt, now, p.tz)));
       s = { ...s, ref_idx: s.idx };
+      refAt = now;
     }
     let lastDigest = p.last_digest;
     if (digestDue(now, p.tz, p.digest_hour, p.last_digest)) {
       await tick.say(u, digestText(p.lang, items));
       lastDigest = localParts(now, p.tz).day;
     }
-    await env.DB.prepare("UPDATE portfolio SET idx = ?, ref_idx = ?, nav = ?, sig = ?, last_digest = ?, next_at = ? WHERE user_id = ?")
-      .bind(s.idx, s.ref_idx, s.nav, s.sig, lastDigest, Math.min(next, now + 15 * MIN), p.user_id)
+    await env.DB.prepare("UPDATE portfolio SET idx = ?, ref_idx = ?, ref_at = ?, nav = ?, sig = ?, last_digest = ?, next_at = ? WHERE user_id = ?")
+      .bind(s.idx, s.ref_idx, refAt, s.nav, s.sig, lastDigest, Math.min(next, now + 15 * MIN), p.user_id)
       .run();
   }
 }

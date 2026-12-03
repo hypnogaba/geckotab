@@ -1,5 +1,5 @@
 /** Portfolio storage: what a user holds, with the latest known prices. */
-import type { Item } from "./portfolio";
+import { localParts, type Item } from "./portfolio";
 
 export interface PortfolioRow {
   user_id: number;
@@ -12,6 +12,8 @@ export interface PortfolioRow {
   sig: string | null;
   last_digest: string | null;
   next_at: number;
+  ref_at: number | null;
+  tz_asked: number;
 }
 
 /** Default settings: summary at 09:00 local, move alert at 5%. Kyiv time for Ukrainian speakers. */
@@ -26,7 +28,24 @@ export async function getPortfolio(db: D1Database, userId: number): Promise<Port
   return db.prepare("SELECT * FROM portfolio WHERE user_id = ?").bind(userId).first<PortfolioRow>();
 }
 
-export async function setPortfolioField(db: D1Database, userId: number, field: "tz" | "digest_hour" | "move_pct", value: number | null) {
+/** True exactly once per user: the first call marks the time zone question as asked. */
+export async function claimTzQuestion(db: D1Database, userId: number): Promise<boolean> {
+  const r = await db.prepare("UPDATE portfolio SET tz_asked = 1 WHERE user_id = ? AND tz_asked = 0").bind(userId).run();
+  return (r.meta?.changes ?? 0) > 0;
+}
+
+/**
+ * New time zone. If today's summary already went out, the new local date counts as done too,
+ * so a jump across midnight does not send a second summary the same day.
+ */
+export async function setTz(db: D1Database, userId: number, tz: number, now = Date.now()) {
+  const p = await getPortfolio(db, userId);
+  const sentToday = p !== null && p.last_digest === localParts(now, p.tz).day;
+  const lastDigest = sentToday ? localParts(now, tz).day : (p?.last_digest ?? null);
+  await db.prepare("UPDATE portfolio SET tz = ?, tz_asked = 1, last_digest = ? WHERE user_id = ?").bind(tz, lastDigest, userId).run();
+}
+
+export async function setPortfolioField(db: D1Database, userId: number, field: "digest_hour" | "move_pct", value: number | null) {
   await db.prepare(`UPDATE portfolio SET ${field} = ? WHERE user_id = ?`).bind(value, userId).run();
 }
 
